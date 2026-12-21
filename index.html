@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>RADAR-TRAPPOLA v2.1</title>
+<title>RADAR-TRAPPOLA v2.2</title>
 <style>
   *{box-sizing:border-box}
   body{margin:0;min-height:100dvh;background:linear-gradient(145deg,#f4f6ff 0%,#e9eeff 50%,#fdf2f5 100%);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;display:flex;align-items:center;justify-content:center;padding:20px;color:#1e2438}
@@ -14,17 +14,31 @@
   .home-view{text-align:center}
   .icon-box{width:80px;height:80px;margin:0 auto 18px;border-radius:24px;background:linear-gradient(135deg,#ff4d6d 0%,#6366f1 60%,#10b981 100%);display:flex;align-items:center;justify-content:center;font-size:38px;color:#fff;box-shadow:0 12px 28px rgba(99,102,241,.28)}
   h1{margin:0 0 10px;font-size:23px;font-weight:800;color:#111827}
-  .subtitle{margin:0 0 28px;font-size:14px;line-height:1.5;color:#4b5563}
+  .subtitle{margin:0 0 24px;font-size:14px;line-height:1.5;color:#4b5563}
   .btn{width:100%;padding:16px;border-radius:16px;font-size:14px;font-weight:700;letter-spacing:.3px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s;border:none}
   .btn:active{transform:scale(.98)}
   .btn-primary{color:#fff;margin-bottom:12px;background:linear-gradient(135deg,#ff4d6d 0%,#f97316 100%);box-shadow:0 10px 24px rgba(255,77,109,.25)}
   .btn-secondary{background:#eef2ff;color:#4338ca;border:1px solid #c7d2fe}
+  .btn-analyze{background:linear-gradient(135deg,#10b981 0%,#059669 100%);color:#fff;box-shadow:0 10px 24px rgba(16,185,129,.28);margin-top:12px}
   .btn-small{padding:10px 14px;font-size:13px;border-radius:12px;margin-top:8px}
   .btn-dark{background:#1e2438;color:#fff}
   .btn-green{background:#10b981;color:#fff}
   .api-box{display:none;background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:14px;margin-bottom:18px;text-align:left}
   .api-box label{font-size:12px;font-weight:700;color:#334155;display:block;margin-bottom:6px}
   .api-box input{width:100%;padding:10px;border-radius:10px;border:1px solid #cbd5e1;font-size:13px;margin-bottom:8px}
+
+  /* GALLERY / MULTI-PAGE STAGING */
+  .staging-box{display:none;background:#f8fafc;border:1px solid #e2e8f0;border-radius:20px;padding:14px;margin-top:16px;text-align:left}
+  .staging-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .staging-title{font-size:13px;font-weight:800;color:#1e293b}
+  .clear-link{font-size:12px;color:#ef4444;background:none;border:none;font-weight:700;cursor:pointer;padding:0}
+  .thumb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:220px;overflow-y:auto;padding-bottom:4px}
+  .thumb-item{position:relative;border-radius:10px;overflow:hidden;border:1px solid #cbd5e1;aspect-ratio:3/4;background:#e2e8f0;display:flex;align-items:center;justify-content:center}
+  .thumb-item img{width:100%;height:100%;object-fit:cover}
+  .thumb-pdf{font-size:11px;font-weight:700;color:#4338ca;text-align:center;padding:4px}
+  .thumb-badge{position:absolute;bottom:4px;left:4px;background:rgba(17,24,39,.75);color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px}
+  .thumb-del{position:absolute;top:4px;right:4px;background:#ef4444;color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:11px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+
   .loader-view{display:none;text-align:center;padding:40px 10px}
   .spinner{width:48px;height:48px;border:4px solid #e0e7ff;border-top:4px solid #6366f1;border-radius:50%;animation:spin .9s linear infinite;margin:0 auto 18px}
   @keyframes spin{100%{transform:rotate(360deg)}}
@@ -45,14 +59,16 @@
   .tag-media{background:#fef3c7;color:#b45309}
   .tag-ok{background:#d1fae5;color:#065f46}
   .pec-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;font-size:12.5px;line-height:1.5;color:#1e293b;white-space:pre-wrap;max-height:180px;overflow-y:auto}
-  canvas{width:100%;border-radius:12px;border:1px solid #cbd5e1;margin-top:8px;display:block}
+  .gdpr-page-block{margin-top:12px;padding-top:12px;border-top:1px dashed #cbd5e1}
+  .gdpr-page-block:first-of-type{margin-top:4px;padding-top:0;border-top:none}
+  canvas{width:100%;border-radius:12px;border:1px solid #cbd5e1;margin-top:6px;display:block}
   .error-msg{color:#dc2626;font-size:13px;font-weight:600;margin-top:12px;text-align:center;word-break:break-word}
 </style>
 </head>
 <body>
 <div class="container">
   <div class="top-bar">
-    <span class="badge-version">🛡️ RADAR-TRAPPOLA v2.1</span>
+    <span class="badge-version">🛡️ RADAR-TRAPPOLA v2.2</span>
     <button class="icon-btn" onclick="toggleApiBox()" title="Imposta Gemini API Key">⚙️</button>
   </div>
   <div class="api-box" id="apiBox">
@@ -60,19 +76,37 @@
     <input type="password" id="apiKeyInput" placeholder="AIzaSy...">
     <button class="btn btn-dark btn-small" onclick="saveApiKey()">Salva Chiave</button>
   </div>
+
+  <!-- HOME & MULTI-PAGE STAGING -->
   <div class="home-view" id="homeView">
     <div class="icon-box">🛡️</div>
     <h1>RADAR-TRAPPOLA</h1>
-    <p class="subtitle">Inquadra qualsiasi contratto, multa o documento. Scopri subito trappole, scadenze e verifica di legge.</p>
-    <button class="btn btn-primary" onclick="document.getElementById('cam').click()">📷 SCATTA FOTO</button>
-    <button class="btn btn-secondary" onclick="document.getElementById('doc').click()">📎 ALLEGA DOCUMENTI (IMG / PDF)</button>
+    <p class="subtitle">Scatta una o più pagine del contratto, multa o documento, poi avvia l'analisi legale e GDPR.</p>
+
+    <button class="btn btn-primary" id="btnCam" onclick="document.getElementById('cam').click()">📷 SCATTA FOTO (PAGINA 1)</button>
+    <button class="btn btn-secondary" onclick="document.getElementById('doc').click()">📎 ALLEGA FILE (IMG / PDF)</button>
+
+    <!-- RACCOLTA PAGINE SCATTATE -->
+    <div class="staging-box" id="stagingBox">
+      <div class="staging-header">
+        <span class="staging-title" id="stagingCount">Pagine pronte: 0</span>
+        <button class="clear-link" onclick="clearQueue()">Svuota tutto</button>
+      </div>
+      <div class="thumb-grid" id="thumbGrid"></div>
+      <button class="btn btn-analyze" id="btnAnalyze" onclick="startAnalysis()">🚀 ANALIZZA TUTTE LE PAGINE</button>
+    </div>
+
     <div id="errorMsg" class="error-msg"></div>
   </div>
+
+  <!-- LOADER -->
   <div class="loader-view" id="loaderView">
     <div class="spinner"></div>
-    <h3 style="margin:0 0 8px">Analisi Legale & GDPR in corso...</h3>
-    <p style="font-size:13px;color:#6b7280;margin:0">Controllo clausole vessatorie, calcolo scadenze e oscuramento dati sensibili.</p>
+    <h3 style="margin:0 0 8px" id="loaderTitle">Analisi Legale & GDPR in corso...</h3>
+    <p style="font-size:13px;color:#6b7280;margin:0">Incrocio articoli tra le pagine, controllo clausole vessatorie e oscuramento privacy.</p>
   </div>
+
+  <!-- DASHBOARD -->
   <div class="dash-view" id="dashView">
     <div class="dash-header">
       <h2 class="dash-title">Referto Radar</h2>
@@ -98,8 +132,7 @@
     <div class="section-card card-dark" id="gdprCard">
       <h3>🕶️ Oscuramento Automatico GDPR</h3>
       <p id="gdprInfo" style="font-size:12.5px;color:#4b5563;margin:0 0 8px"></p>
-      <canvas id="gdprCanvas"></canvas>
-      <button class="btn btn-dark btn-small" id="btnDownloadGdpr" onclick="downloadGdprImage()">⬇️ Scarica Immagine Censurata</button>
+      <div id="gdprCanvasesContainer"></div>
     </div>
     <div class="section-card card-blue">
       <h3>✉️ Bozza Contromossa / PEC</h3>
@@ -110,16 +143,20 @@
     <button class="btn btn-secondary" style="margin-top:10px" onclick="resetApp()">← Analizza un altro documento</button>
   </div>
 </div>
-<input type="file" id="cam" accept="image/*" capture="environment" style="display:none" onchange="handleFile(this)">
-<input type="file" id="doc" accept="image/*,.pdf" style="display:none" onchange="handleFile(this)">
+
+<input type="file" id="cam" accept="image/*" capture="environment" style="display:none" onchange="addFilesToQueue(this)">
+<input type="file" id="doc" accept="image/*,.pdf" multiple style="display:none" onchange="addFilesToQueue(this)">
+
 <script>
-const SYSTEM_PROMPT = `Sei RADAR-TRAPPOLA, assistente legale e privacy specializzato nel diritto italiano (Codice Civile, Codice del Consumo D.Lgs. 206/2005, Legge Locazioni 431/98, Codice della Strada, Legge 241/90, GDPR). Analizza il documento e restituisci esclusivamente JSON valido:
+const SYSTEM_PROMPT = `Sei RADAR-TRAPPOLA, assistente legale e privacy specializzato nel diritto italiano (Codice Civile, Codice del Consumo D.Lgs. 206/2005, Legge Locazioni 431/98, Codice della Strada, Legge 241/90, GDPR).
+L'utente ti invia una o più pagine/file appartenenti allo stesso documento (in ordine sequenziale: pagina_index 0, 1, 2...).
+Analizza l'intero documento nel suo complesso (incrociando anche eventuali contraddizioni tra pagine diverse) e restituisci esclusivamente JSON valido:
 - sintesi: max 3 righe chiare senza burocratese.
-- trappole: rinnovi taciti, penali, costi nascosti, decadenze brevi o incongruenze.
+- trappole: rinnovi taciti, penali, costi nascosti, decadenze brevi o incongruenze tra articoli/pagine.
 - verifica_legge: articoli esatti delle leggi italiane e clausole vessatorie/nulle o vizi di forma.
 - scadenze: date limite esatte (YYYY-MM-DD) calcolate dal documento.
 - contromossa: bozza formale pronta per PEC o raccomandata A/R.
-- pii_boxes: se immagine, riquadri [ymin, xmin, ymax, xmax] normalizzati 0-1000 di tutti i dati personali (nomi, cognomi, CF, indirizzi, targhe, IBAN, telefoni, email, firme).`;
+- pii_detections: per ogni pagina/immagine fornita (identificata da pagina_index 0-based), elenca i riquadri [ymin, xmin, ymax, xmax] normalizzati 0-1000 di tutti i dati personali identificativi (nomi, cognomi, CF, indirizzi, targhe, IBAN, telefoni, email, firme).`;
 
 const RESPONSE_SCHEMA = {
   type: "OBJECT",
@@ -129,12 +166,23 @@ const RESPONSE_SCHEMA = {
     verifica_legge: { type: "ARRAY", items: { type: "OBJECT", properties: { norma: { type: "STRING" }, esito: { type: "STRING", enum: ["regolare", "anomalia", "nulla"] }, dettaglio: { type: "STRING" } }, required: ["norma", "esito", "dettaglio"] } },
     scadenze: { type: "ARRAY", items: { type: "OBJECT", properties: { azione: { type: "STRING" }, data_iso: { type: "STRING" }, dettaglio: { type: "STRING" } }, required: ["azione", "data_iso", "dettaglio"] } },
     contromossa: { type: "OBJECT", properties: { oggetto_pec: { type: "STRING" }, testo_bozza: { type: "STRING" } }, required: ["oggetto_pec", "testo_bozza"] },
-    pii_boxes: { type: "ARRAY", items: { type: "ARRAY", items: { type: "INTEGER" } } }
+    pii_detections: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          pagina_index: { type: "INTEGER" },
+          boxes: { type: "ARRAY", items: { type: "ARRAY", items: { type: "INTEGER" } } }
+        },
+        required: ["pagina_index", "boxes"]
+      }
+    }
   },
-  required: ["sintesi", "trappole", "verifica_legge", "scadenze", "contromossa", "pii_boxes"]
+  required: ["sintesi", "trappole", "verifica_legge", "scadenze", "contromossa", "pii_detections"]
 };
 
 const MODELS_PRIORITY = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite"];
+let pageQueue = [];
 
 window.onload = () => {
   const k = localStorage.getItem("radar_gemini_key");
@@ -155,7 +203,59 @@ function saveApiKey() {
   document.getElementById("errorMsg").innerText = "";
 }
 
-function compressImageIfNeeded(file) {
+function addFilesToQueue(input) {
+  if (!input.files || !input.files.length) return;
+  Array.from(input.files).forEach(file => {
+    const isImage = file.type.startsWith("image/");
+    const previewUrl = isImage ? URL.createObjectURL(file) : null;
+    pageQueue.push({ file, isImage, previewUrl });
+  });
+  input.value = "";
+  document.getElementById("errorMsg").innerText = "";
+  updateStagingUI();
+}
+
+function removePage(idx) {
+  if (pageQueue[idx]?.previewUrl) URL.revokeObjectURL(pageQueue[idx].previewUrl);
+  pageQueue.splice(idx, 1);
+  updateStagingUI();
+}
+
+function clearQueue() {
+  pageQueue.forEach(p => { if (p.previewUrl) URL.revokeObjectURL(p.previewUrl); });
+  pageQueue = [];
+  updateStagingUI();
+}
+
+function updateStagingUI() {
+  const box = document.getElementById("stagingBox");
+  const grid = document.getElementById("thumbGrid");
+  const countLabel = document.getElementById("stagingCount");
+  const btnCam = document.getElementById("btnCam");
+  const btnAnalyze = document.getElementById("btnAnalyze");
+
+  if (pageQueue.length === 0) {
+    box.style.display = "none";
+    btnCam.innerText = "📷 SCATTA FOTO (PAGINA 1)";
+    return;
+  }
+
+  box.style.display = "block";
+  const nextNum = pageQueue.length + 1;
+  btnCam.innerText = `➕ SCATTA ALTRA PAGINA (PAG. ${nextNum})`;
+  countLabel.innerText = pageQueue.length === 1 ? "1 pagina pronta" : `${pageQueue.length} pagine pronte`;
+  btnAnalyze.innerText = pageQueue.length === 1 ? "🚀 ANALIZZA DOCUMENTO" : `🚀 ANALIZZA TUTTE LE ${pageQueue.length} PAGINE`;
+
+  grid.innerHTML = pageQueue.map((item, i) => `
+    <div class="thumb-item">
+      ${item.isImage ? `<img src="${item.previewUrl}" alt="Pag ${i+1}">` : `<div class="thumb-pdf">📄 PDF<br>${item.file.name.slice(0,12)}</div>`}
+      <span class="thumb-badge">Pag. ${i+1}</span>
+      <button class="thumb-del" onclick="removePage(${i})" title="Rimuovi">✕</button>
+    </div>
+  `).join("");
+}
+
+function prepareFileForApi(file) {
   return new Promise((resolve) => {
     if (!file.type.startsWith("image/")) {
       const r = new FileReader();
@@ -167,7 +267,7 @@ function compressImageIfNeeded(file) {
     r.onload = (e) => {
       const img = new Image();
       img.onload = () => {
-        const maxDim = 1600;
+        const maxDim = 1400;
         let w = img.width, h = img.height;
         if (w > maxDim || h > maxDim) {
           if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
@@ -176,7 +276,7 @@ function compressImageIfNeeded(file) {
         const c = document.createElement("canvas");
         c.width = w; c.height = h;
         c.getContext("2d").drawImage(img, 0, 0, w, h);
-        const dataUrl = c.toDataURL("image/jpeg", 0.85);
+        const dataUrl = c.toDataURL("image/jpeg", 0.82);
         resolve({ mimeType: "image/jpeg", data: dataUrl.split(",")[1] });
       };
       img.src = e.target.result;
@@ -202,39 +302,46 @@ async function callGeminiWithFallback(apiKey, payload) {
   throw new Error(lastErr);
 }
 
-async function handleFile(input) {
-  const file = input.files[0];
-  if (!file) return;
+async function startAnalysis() {
+  if (pageQueue.length === 0) return;
   const apiKey = localStorage.getItem("radar_gemini_key");
   if (!apiKey) {
     document.getElementById("apiBox").style.display = "block";
     document.getElementById("errorMsg").innerText = "⚠️ Inserisci prima la tua Gemini API Key qui sopra.";
-    input.value = "";
     return;
   }
+
+  document.getElementById("loaderTitle").innerText = pageQueue.length > 1
+    ? `Analisi di ${pageQueue.length} pagine in corso...`
+    : "Analisi Legale & GDPR in corso...";
   showView("loaderView");
   document.getElementById("errorMsg").innerText = "";
+
   try {
-    const prepared = await compressImageIfNeeded(file);
-    const isImage = file.type.startsWith("image/");
+    const parts = [{ text: `Analizza questo documento composto da ${pageQueue.length} pagine/file in ordine sequenziale (pagina_index da 0 a ${pageQueue.length - 1}).` }];
+    for (let i = 0; i < pageQueue.length; i++) {
+      parts.push({ text: `--- INIZIO PAGINA ${i} ---` });
+      const prepared = await prepareFileForApi(pageQueue[i].file);
+      parts.push({ inlineData: { mimeType: prepared.mimeType, data: prepared.data } });
+    }
+
     const payload = {
       systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-      contents: [{ role: "user", parts: [{ text: "Analizza questo documento." }, { inlineData: { mimeType: prepared.mimeType, data: prepared.data } }] }],
+      contents: [{ role: "user", parts }],
       generationConfig: { responseMimeType: "application/json", responseSchema: RESPONSE_SCHEMA, temperature: 0.2 }
     };
+
     const rawText = await callGeminiWithFallback(apiKey, payload);
     const parsed = JSON.parse(rawText);
-    renderDashboard(parsed, file, isImage);
+    renderDashboard(parsed);
     showView("dashView");
   } catch (err) {
     showView("homeView");
     document.getElementById("errorMsg").innerText = "❌ Errore: " + err.message;
-  } finally {
-    input.value = "";
   }
 }
 
-function renderDashboard(data, file, isImage) {
+function renderDashboard(data) {
   document.getElementById("resSintesi").innerText = data.sintesi;
   document.getElementById("resTrappole").innerHTML = data.trappole.length
     ? data.trappole.map(t => `<li><span class="tag tag-${t.gravita}">${t.gravita}</span><strong>${t.titolo}:</strong> ${t.spiegazione}</li>`).join("")
@@ -242,6 +349,7 @@ function renderDashboard(data, file, isImage) {
   document.getElementById("resLegge").innerHTML = data.verifica_legge.map(l =>
     `<li><span class="tag ${l.esito === "regolare" ? "tag-ok" : "tag-alta"}">${l.esito}</span><strong>${l.norma}:</strong> ${l.dettaglio}</li>`
   ).join("");
+
   const scadList = document.getElementById("resScadenze");
   const icsDiv = document.getElementById("icsButtons");
   icsDiv.innerHTML = "";
@@ -259,31 +367,66 @@ function renderDashboard(data, file, isImage) {
   } else {
     scadList.innerHTML = "<li>Nessuna scadenza critica rilevata.</li>";
   }
-  const gdprCanvas = document.getElementById("gdprCanvas");
-  const btnGdpr = document.getElementById("btnDownloadGdpr");
+
+  // GDPR Multi-pagina
+  const container = document.getElementById("gdprCanvasesContainer");
   const gdprInfo = document.getElementById("gdprInfo");
-  if (isImage) {
-    gdprCanvas.style.display = "block";
-    btnGdpr.style.display = "flex";
-    gdprInfo.innerText = `Rilevati e oscurati ${data.pii_boxes.length} campi con dati personali identificativi.`;
-    drawRedactedImage(file, data.pii_boxes);
+  container.innerHTML = "";
+
+  let totalBoxes = 0;
+  let imageCount = 0;
+
+  pageQueue.forEach((item, idx) => {
+    if (!item.isImage) return;
+    imageCount++;
+    const det = (data.pii_detections || []).find(d => d.pagina_index === idx);
+    const boxes = det ? det.boxes : [];
+    totalBoxes += boxes.length;
+
+    const block = document.createElement("div");
+    block.className = "gdpr-page-block";
+
+    const label = document.createElement("div");
+    label.style.cssText = "font-size:12px;font-weight:700;color:#1e293b;";
+    label.innerText = `Pagina ${idx + 1} (${boxes.length} dati oscurati)`;
+    block.appendChild(label);
+
+    const canvas = document.createElement("canvas");
+    block.appendChild(canvas);
+
+    const dlBtn = document.createElement("button");
+    dlBtn.className = "btn btn-dark btn-small";
+    dlBtn.innerText = `⬇️ Scarica Pagina ${idx + 1} Censurata`;
+    dlBtn.onclick = () => {
+      const link = document.createElement("a");
+      link.download = `pagina-${idx + 1}-oscurata-gdpr.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    };
+    block.appendChild(dlBtn);
+    container.appendChild(block);
+
+    drawRedactedImageOnCanvas(item.file, boxes, canvas);
+  });
+
+  if (imageCount > 0) {
+    gdprInfo.innerText = `Oscurati complessivamente ${totalBoxes} campi sensibili su ${imageCount} pagine fotografate.`;
   } else {
-    gdprCanvas.style.display = "none";
-    btnGdpr.style.display = "none";
     gdprInfo.innerText = "Documento PDF: l'oscuramento grafico automatico su tela è attivo per le acquisizioni fotografiche/immagini.";
   }
+
   document.getElementById("resPecOggetto").innerText = "Oggetto: " + data.contromossa.oggetto_pec;
   document.getElementById("resPecTesto").innerText = data.contromossa.testo_bozza;
 }
 
-function drawRedactedImage(file, boxes) {
+function drawRedactedImageOnCanvas(file, boxes, canvas) {
   const reader = new FileReader();
   reader.onload = e => {
     const img = new Image();
     img.onload = () => {
-      const c = document.getElementById("gdprCanvas");
-      c.width = img.width; c.height = img.height;
-      const ctx = c.getContext("2d");
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const ctx = canvas.getContext("2d");
       ctx.drawImage(img, 0, 0);
       ctx.fillStyle = "#000000";
       boxes.forEach(b => {
@@ -296,13 +439,6 @@ function drawRedactedImage(file, boxes) {
     img.src = e.target.result;
   };
   reader.readAsDataURL(file);
-}
-
-function downloadGdprImage() {
-  const link = document.createElement("a");
-  link.download = "documento-oscurato-gdpr.png";
-  link.href = document.getElementById("gdprCanvas").toDataURL("image/png");
-  link.click();
 }
 
 function downloadICS(title, dateIso, desc) {
@@ -323,7 +459,10 @@ function showView(id) {
   ["homeView","loaderView","dashView"].forEach(v => document.getElementById(v).style.display = v === id ? "block" : "none");
 }
 
-function resetApp() { showView("homeView"); }
+function resetApp() {
+  clearQueue();
+  showView("homeView");
+}
 </script>
 </body>
 </html>
