@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>RADAR-TRAPPOLA v2.7</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100dvh;background:linear-gradient(145deg,#f4f6ff 0%,#e9eeff 50%,#fdf2f5 100%);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;display:flex;align-items:center;justify-content:center;padding:16px;color:#1e2438}
+  .container{width:100%;max-width:460px;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.95);border-radius:30px;padding:26px 20px;box-shadow:0 20px 50px rgba(30,36,56,.08);position:relative}
+  .top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .badge-version{font-size:11px;font-weight:700;letter-spacing:.5px;background:#eef2ff;color:#4338ca;padding:4px 10px;border-radius:20px}
+  .top-actions{display:flex;gap:8px;align-items:center}
+  .icon-btn{background:#f3f4f6;border:none;border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;position:relative}
+  .archive-badge{position:absolute;top:-4px;right:-4px;background:#6366f1;color:#fff;font-size:10px;font-weight:800;min-width:17px;height:17px;border-radius:10px;display:none;align-items:center;justify-content:center;padding:0 4px}
+  .home-view{text-align:center}
+  .icon-box{width:76px;height:76px;margin:0 auto 16px;border-radius:22px;background:linear-gradient(135deg,#ff4d6d 0%,#6366f1 60%,#10b981 100%);display:flex;align-items:center;justify-content:center;font-size:36px;color:#fff;box-shadow:0 12px 28px rgba(99,102,241,.28)}
+  h1{margin:0 0 8px;font-size:22px;font-weight:800;color:#111827}
+  .subtitle{margin:0 0 22px;font-size:14px;line-height:1.5;color:#4b5563}
+  
+  .file-btn-wrap{position:relative;overflow:hidden;width:100%;border-radius:16px;margin-bottom:10px;display:block}
+  .file-btn-wrap input[type="file"]{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:100px;z-index:5}
+  
+  .btn{width:100%;padding:15px;border-radius:16px;font-size:14px;font-weight:700;letter-spacing:.3px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s;border:none;user-select:none}
+  .btn:active{transform:scale(.98)}
+  .btn-primary{color:#fff;background:linear-gradient(135deg,#ff4d6d 0%,#f97316 100%);box-shadow:0 10px 24px rgba(255,77,109,.25)}
+  .btn-secondary{background:#eef2ff;color:#4338ca;border:1px solid #c7d2fe}
+  .btn-archive{background:#f8fafc;color:#1e293b;border:1px solid #cbd5e1;margin-top:4px}
+  .btn-analyze{background:linear-gradient(135deg,#10b981 0%,#059669 100%);color:#fff;margin-top:14px;box-shadow:0 10px 24px rgba(16,185,129,.28)}
+  .btn-small{padding:10px 14px;font-size:13px;border-radius:12px;margin-top:8px}
+  .btn-dark{background:#1e2438;color:#fff}
+  .btn-green{background:#10b981;color:#fff}
+  
+  .api-box{display:none;background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:14px;margin-bottom:16px;text-align:left}
+  .api-box label{font-size:12px;font-weight:700;color:#334155;display:block;margin-bottom:6px}
+  .api-box input{width:100%;padding:10px;border-radius:10px;border:1px solid #cbd5e1;font-size:13px;margin-bottom:8px}
+  
+  .queue-box{display:none;margin-top:16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:18px;padding:14px;text-align:left}
+  .queue-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px;font-weight:700;color:#1e293b}
+  .queue-clear{background:none;border:none;color:#ef4444;font-size:12px;font-weight:700;cursor:pointer}
+  .thumb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:220px;overflow-y:auto}
+  .thumb-item{position:relative;border-radius:10px;overflow:hidden;border:1px solid #cbd5e1;background:#fff;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center}
+  .thumb-item img{width:100%;height:100%;object-fit:cover}
+  .thumb-pdf{font-size:11px;font-weight:700;color:#4338ca;text-align:center;padding:6px;word-break:break-word}
+  .thumb-badge{position:absolute;bottom:4px;left:4px;background:rgba(17,24,39,.8);color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px}
+  .thumb-del{position:absolute;top:4px;right:4px;background:#ef4444;color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-size:11px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
+  
+  .loader-view{display:none;text-align:center;padding:40px 10px}
+  .spinner{width:48px;height:48px;border:4px solid #e0e7ff;border-top:4px solid #6366f1;border-radius:50%;animation:spin .9s linear infinite;margin:0 auto 18px}
+  @keyframes spin{100%{transform:rotate(360deg)}}
+  
+  .dash-view,.archive-view{display:none;text-align:left}
+  .dash-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #e5e7eb}
+  .dash-title{font-size:18px;font-weight:800;margin:0}
+  .saved-pill{font-size:11px;font-weight:700;color:#059669;background:#d1fae5;padding:3px 8px;border-radius:10px;display:inline-block;margin-bottom:10px}
+  .section-card{background:#fff;border-radius:18px;padding:15px;margin-bottom:12px;border:1px solid #f1f5f9;box-shadow:0 4px 12px rgba(0,0,0,.03)}
+  .section-card h3{margin:0 0 10px;font-size:14px;font-weight:800;display:flex;align-items:center;gap:6px}
+  .card-green{border-left:4px solid #10b981}
+  .card-red{border-left:4px solid #ef4444;background:#fffafa}
+  .card-blue{border-left:4px solid #6366f1}
+  .card-yellow{border-left:4px solid #f59e0b;background:#fffdf7}
+  .card-dark{border-left:4px solid #1e2438}
+  .card-chat{border-left:4px solid #8b5cf6;background:#faf8ff}
+  .item-list{margin:0;padding-left:18px;font-size:13.5px;line-height:1.5;color:#374151}
+  .item-list li{margin-bottom:8px}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;margin-right:4px;text-transform:uppercase}
+  .tag-alta{background:#fee2e2;color:#b91c1c}
+  .tag-media{background:#fef3c7;color:#b45309}
+  .tag-ok{background:#d1fae5;color:#065f46}
+  .pec-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;font-size:12.5px;line-height:1.5;color:#1e293b;white-space:pre-wrap;max-height:200px;overflow-y:auto}
+  .gdpr-item{margin-bottom:14px;padding-bottom:12px;border-bottom:1px dashed #cbd5e1}
+  .gdpr-item:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+  canvas{width:100%;border-radius:12px;border:1px solid #cbd5e1;margin-top:6px;display:block}
+  .error-msg{color:#dc2626;font-size:13px;font-weight:600;margin-top:12px;text-align:center;word-break:break-word;background:#fef2f2;padding:10px;border-radius:12px;display:none}
+  .status-msg{color:#059669;font-size:12.5px;font-weight:700;margin-top:10px;text-align:center;display:none}
+  
+  .arch-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
+  .arch-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px}
+  .arch-date{font-size:11px;font-weight:700;color:#64748b}
+  .arch-del{background:#fee2e2;color:#b91c1c;border:none;border-radius:8px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer}
+  .arch-summary{font-size:13px;color:#1e293b;line-height:1.45;margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .arch-meta{display:flex;justify-content:space-between;align-items:center}
+  .arch-open{background:#eef2ff;color:#4338ca;border:none;border-radius:10px;padding:8px 14px;font-size:12.5px;font-weight:700;cursor:pointer}
+
+  .chat-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .chip{background:#ede9fe;color:#5b21b6;border:1px solid #ddd6fe;border-radius:20px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer}
+  .chip:active{transform:scale(.96)}
+  .chat-log{max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px;padding-right:2px}
+  .msg{padding:10px 12px;border-radius:14px;font-size:13px;line-height:1.45;max-width:92%}
+  .msg-user{background:#4f46e5;color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+  .msg-ai{background:#fff;color:#1e293b;border:1px solid #e2e8f0;align-self:flex-start;border-bottom-left-radius:4px}
+  .msg-warn{background:#fef2f2;color:#991b1b;border:1px solid #fecaca;align-self:flex-start}
+  .chat-input-row{display:flex;gap:6px}
+  .chat-input-row input{flex:1;padding:11px 12px;border-radius:12px;border:1px solid #cbd5e1;font-size:13px;outline:none}
+  .chat-input-row input:focus{border-color:#6366f1}
+  .chat-send{background:#6366f1;color:#fff;border:none;border-radius:12px;padding:0 16px;font-weight:800;font-size:14px;cursor:pointer}
+  .chat-send:disabled{opacity:.5;cursor:not-allowed}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="top-bar">
+    <span class="badge-version">🛡️ RADAR-TRAPPOLA v2.7</span>
+    <div class="top-actions">
+      <button type="button" class="icon-btn" onclick="openArchive()" title="Archivio Referti Salvati">📂<span class="archive-badge" id="archBadge">0</span></button>
+      <button type="button" class="icon-btn" onclick="toggleApiBox()" title="Imposta Gemini API Key">⚙️</button>
+    </div>
+  </div>
+
+  <div class="api-box" id="apiBox">
+    <label for="apiKeyInput">Google Gemini API Key (salvata solo nel telefono):</label>
+    <input type="password" id="apiKeyInput" placeholder="AIzaSy...">
+    <button type="button" class="btn btn-dark btn-small" onclick="saveApiKey()">Salva Chiave</button>
+  </div>
+
+  <!-- HOME -->
+  <div class="home-view" id="homeView">
+    <div class="icon-box">🛡️</div>
+    <h1>RADAR-TRAPPOLA</h1>
+    <p class="subtitle">Scatta una o più pagine del contratto, multa o documento. Scopri trappole, scadenze, verifica di legge e oscuramento GDPR.</p>
+    
+    <div class="file-btn-wrap">
+      <div class="btn btn-primary" id="btnCam">📷 SCATTA FOTO (PAGINA 1)</div>
+      <input type="file" id="cam" accept="image/*" capture="environment">
+    </div>
+
+    <div class="file-btn-wrap">
+      <div class="btn btn-secondary">📎 ALLEGA FILE (IMG / PDF)</div>
+      <input type="file" id="doc" accept="image/*,.pdf,application/pdf" multiple>
+    </div>
+
+    <button type="button" class="btn btn-archive" id="btnHomeArchive" style="display:none" onclick="openArchive()">📂 APRI ARCHIVIO REFERTI SALVATI (<span id="homeArchCount">0</span>)</button>
+
+    <div id="statusMsg" class="status-msg"></div>
+
+    <div class="queue-box" id="queueBox">
+      <div class="queue-header">
+        <span id="queueCount">Pagine acquisite: 0</span>
+        <button type="button" class="queue-clear" onclick="clearQueue()">Svuota tutto</button>
+      </div>
+      <div class="thumb-grid" id="thumbGrid"></div>
+      <button type="button" class="btn btn-analyze" id="btnAnalyze" onclick="analyzeAll()">🚀 ANALIZZA TUTTE LE PAGINE</button>
+    </div>
+
+    <div id="errorMsg" class="error-msg"></div>
+  </div>
+
+  <!-- ARCHIVIO -->
+  <div class="archive-view" id="archiveView">
+    <div class="dash-header">
+      <h2 class="dash-title">📂 Archivio Locale</h2>
+      <button type="button" class="icon-btn" onclick="goHome()" title="Torna alla Home">🏠</button>
+    </div>
+    <p style="font-size:12.5px;color:#64748b;margin:0 0 12px">I tuoi referti sono salvati esclusivamente nella memoria privata di questo dispositivo.</p>
+    <div id="archiveList"></div>
+    <button type="button" class="btn btn-secondary" style="margin-top:10px" onclick="goHome()">← Nuova Scansione</button>
+  </div>
+
+  <!-- LOADER -->
+  <div class="loader-view" id="loaderView">
+    <div class="spinner"></div>
+    <h3 style="margin:0 0 8px" id="loaderTitle">Analisi Legale & GDPR in corso...</h3>
+    <p style="font-size:13px;color:#6b7280;margin:0" id="loaderSub">Lettura incrociata delle pagine, verifica normativa e mappatura dati personali.</p>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="dash-view" id="dashView">
+    <div class="dash-header">
+      <h2 class="dash-title">Referto Radar</h2>
+      <div class="top-actions">
+        <button type="button" class="icon-btn" onclick="openArchive()" title="Archivio Referti">📂</button>
+        <button type="button" class="icon-btn" onclick="goHome()" title="Nuova scansione">🏠</button>
+      </div>
+    </div>
+    <div class="saved-pill">✓ Salvato automaticamente nell'archivio locale</div>
+
+    <div class="section-card card-green">
+      <h3>🟢 Cos'è in parole semplici</h3>
+      <p id="resSintesi" style="font-size:13.5px;line-height:1.55;margin:0;color:#1f2937"></p>
+    </div>
+
+    <div class="section-card card-red">
+      <h3>🔴 Semaforo Rosso (Trappole)</h3>
+      <ul class="item-list" id="resTrappole"></ul>
+    </div>
+
+    <div class="section-card card-blue">
+      <h3>⚖️ Verifica di Legge Italiana</h3>
+      <ul class="item-list" id="resLegge"></ul>
+    </div>
+
+    <div class="section-card card-yellow">
+      <h3>🟡 Azioni & Scadenze</h3>
+      <ul class="item-list" id="resScadenze"></ul>
+      <div id="icsButtons"></div>
+    </div>
+
+    <div class="section-card card-dark" id="gdprCard">
+      <h3>🕶️ Oscuramento Automatico GDPR</h3>
+      <p id="gdprInfo" style="font-size:12.5px;color:#4b5563;margin:0 0 10px"></p>
+      <button type="button" class="btn btn-dark btn-small" id="btnDownloadAllPdf" style="display:none;margin-bottom:12px;background:#10b981" onclick="downloadAllGdprPdf()">📄 Scarica Tutto il Fascicolo Censurato (PDF Unico)</button>
+      <div id="gdprGallery"></div>
+    </div>
+
+    <div class="section-card card-blue">
+      <h3>✉️ Bozza Contromossa / PEC</h3>
+      <div style="font-size:12px;font-weight:700;color:#4338ca;margin-bottom:6px" id="resPecOggetto"></div>
+      <div class="pec-box" id="resPecTesto"></div>
+      <button type="button" class="btn btn-green btn-small" onclick="copyPec()">📋 Copia Testo PEC</button>
+    </div>
+
+    <div class="section-card card-chat">
+      <h3>💬 Chiedi chiarimenti o modifica la bozza</h3>
+      <p style="font-size:12px;color:#5b21b6;margin:0 0 10px">Puoi fare qualsiasi domanda su <strong>questo documento</strong> o chiedere di adattare la lettera PEC al tuo caso.</p>
+      <div class="chat-chips">
+        <button type="button" class="chip" onclick="sendQuickPrompt('Riscrivi la PEC chiedendo solo la modifica delle clausole critiche senza disdire tutto')">✏️ Chiedi modifica clausole</button>
+        <button type="button" class="chip" onclick="sendQuickPrompt('Rendi il tono della PEC più fermo citando la messa in mora e gli articoli di legge')">⚖️ Tono più duro</button>
+        <button type="button" class="chip" onclick="sendQuickPrompt('Cosa rischio concretamente se ignoro o non firmo questo documento?')">⚠️ Cosa rischio?</button>
+      </div>
+      <div class="chat-log" id="chatLog"></div>
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="Es. Spiegami l'art. 5 o aggiungi che ho già pagato..." onkeydown="if(event.key==='Enter') sendChat()">
+        <button type="button" class="chat-send" id="chatSendBtn" onclick="sendChat()">Invia</button>
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-secondary" style="margin-top:10px" onclick="goHome()">← Analizza un altro documento</button>
+  </div>
+</div>
+
+<script>
+const MODELS = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite"];
+let pagesQueue = [];
+let redactedCanvases = [];
+let currentReport = null;
+
+function showError(msg) {
+  const el = document.getElementById("errorMsg");
+  if (!msg) { el.style.display = "none"; el.innerText = ""; return; }
+  el.style.display = "block";
+  el.innerText = msg;
+}
+
+function showStatus(msg) {
+  const el = document.getElementById("statusMsg");
+  if (!msg) { el.style.display = "none"; el.innerText = ""; return; }
+  el.style.display = "block";
+  el.innerText = msg;
+}
+
+/* --- DATABASE LOCALE (IndexedDB) --- */
+const DB_NAME = "RadarTrappolaDB";
+const STORE_NAME = "referti";
+const QUEUE_STORE = "coda_scatti";
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 2);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        db.createObjectStore(STORE_NAME, { keyPath: "id" });
+      }
+      if (!db.objectStoreNames.contains(QUEUE_STORE)) {
+        db.createObjectStore(QUEUE_STORE, { keyPath: "id" });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+/* Salvataggio persistente della coda di scatti su IndexedDB:
+   se Android chiude e ricarica la pagina quando apre la fotocamera, le foto restano al sicuro! */
+async function persistQueueToDB() {
+  try {
+    const db = await openDB();
+    return new Promise((resolve) => {
+      const tx = db.transaction(QUEUE_STORE, "readwrite");
+      tx.objectStore(QUEUE_STORE).put({ id: "active_queue", items: pagesQueue, updatedAt: Date.now() });
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    });
+  } catch (e) { console.error(e); }
+}
+
+async function restoreQueueFromDB() {
+  try {
+    const db = await openDB();
+    return new Promise((resolve) => {
+      const tx = db.transaction(QUEUE_STORE, "readonly");
+      const req = tx.objectStore(QUEUE_STORE).get("active_queue");
+      req.onsuccess = () => {
+        if (req.result && Array.isArray(req.result.items) && req.result.items.length > 0) {
+          pagesQueue = req.result.items;
+          updateQueueUI();
+        }
+        resolve();
+      };
+      req.onerror = () => resolve();
+    });
+  } catch (e) { console.error(e); }
+}
+
+async function clearPersistedQueueDB() {
+  try {
+    const db = await openDB();
+    return new Promise((resolve) => {
+      const tx = db.transaction(QUEUE_STORE, "readwrite");
+      tx.objectStore(QUEUE_STORE).delete("active_queue");
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    });
+  } catch (e) {}
+}
+
+async function saveReportToDB(report) {
+  try {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      tx.objectStore(STORE_NAME).put(report);
+      tx.oncomplete = () => {
+        localStorage.setItem("radar_last_active_id", report.id);
+        updateArchiveCounters();
+        resolve();
+      };
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch (e) { console.error("Errore salvataggio DB:", e); }
+}
+
+async function getAllReportsFromDB() {
+  try {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readonly");
+      const req = tx.objectStore(STORE_NAME).getAll();
+      req.onsuccess = () => resolve((req.result || []).sort((a, b) => b.timestamp - a.timestamp));
+      req.onerror = () => reject(req.error);
+    });
+  } catch (e) { return []; }
+}
+
+async function getReportById(id) {
+  try {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readonly");
+      const req = tx.objectStore(STORE_NAME).get(id);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+  } catch (e) { return null; }
+}
+
+async function deleteReportFromDB(id) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, "readwrite");
+    tx.objectStore(STORE_NAME).delete(id);
+    tx.oncomplete = () => {
+      if (localStorage.getItem("radar_last_active_id") === id) {
+        localStorage.removeItem("radar_last_active_id");
+      }
+      updateArchiveCounters();
+      resolve();
+    };
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function updateArchiveCounters() {
+  const list = await getAllReportsFromDB();
+  const count = list.length;
+  const badge = document.getElementById("archBadge");
+  const homeBtn = document.getElementById("btnHomeArchive");
+  const homeCount = document.getElementById("homeArchCount");
+  if (count > 0) {
+    badge.style.display = "flex";
+    badge.innerText = count;
+    homeBtn.style.display = "flex";
+    homeCount.innerText = count;
+  } else {
+    badge.style.display = "none";
+    homeBtn.style.display = "none";
+  }
+}
+
+const SYSTEM_PROMPT = `Sei RADAR-TRAPPOLA, assistente legale e privacy specializzato nel diritto italiano (Codice Civile, Codice del Consumo D.Lgs. 206/2005, Legge Locazioni 431/98, Codice della Strada, Legge 241/90, GDPR).
+Ti vengono fornite una o più pagine (in ordine: Pagina 1, Pagina 2, ecc.) dello stesso documento o fascicolo.
+Analizza l'intero fascicolo incrociando anche articoli su pagine diverse e restituisci esclusivamente JSON valido:
+- sintesi: max 3 righe chiare senza burocratese.
+- riassunto_tecnico_completo: estrai un riassunto dettagliato di tutti gli articoli, importi, nomi delle parti, date, obblighi e clausole rilevanti trovati nel documento.
+- trappole: rinnovi taciti, penali, costi nascosti, decadenze brevi o incongruenze tra pagine diverse.
+- verifica_legge: articoli esatti delle leggi italiane e clausole vessatorie/nulle o vizi di forma.
+- scadenze: date limite esatte (YYYY-MM-DD) calcolate dal documento.
+- contromossa: bozza formale pronta per PEC o raccomandata A/R.
+- pii_per_pagina: array di oggetti, uno per OGNI immagine fornita (indice 0 = prima immagine, ecc.), contenente "page_index" (intero) e "boxes" (array di riquadri [ymin, xmin, ymax, xmax] normalizzati 0-1000 di tutti i dati personali identificativi: nomi, cognomi, codici fiscali, date/luoghi di nascita, indirizzi, targhe, IBAN, telefoni, email, firme).`;
+
+const RESPONSE_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    sintesi: { type: "STRING" },
+    riassunto_tecnico_completo: { type: "STRING" },
+    trappole: { type: "ARRAY", items: { type: "OBJECT", properties: { titolo: { type: "STRING" }, spiegazione: { type: "STRING" }, gravita: { type: "STRING", enum: ["alta", "media"] } }, required: ["titolo", "spiegazione", "gravita"] } },
+    verifica_legge: { type: "ARRAY", items: { type: "OBJECT", properties: { norma: { type: "STRING" }, esito: { type: "STRING", enum: ["regolare", "anomalia", "nulla"] }, dettaglio: { type: "STRING" } }, required: ["norma", "esito", "dettaglio"] } },
+    scadenze: { type: "ARRAY", items: { type: "OBJECT", properties: { azione: { type: "STRING" }, data_iso: { type: "STRING" }, dettaglio: { type: "STRING" } }, required: ["azione", "data_iso", "dettaglio"] } },
+    contromossa: { type: "OBJECT", properties: { oggetto_pec: { type: "STRING" }, testo_bozza: { type: "STRING" } }, required: ["oggetto_pec", "testo_bozza"] },
+    pii_per_pagina: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          page_index: { type: "INTEGER" },
+          boxes: { type: "ARRAY", items: { type: "ARRAY", items: { type: "INTEGER" } } }
+        },
+        required: ["page_index", "boxes"]
+      }
+    }
+  },
+  required: ["sintesi", "riassunto_tecnico_completo", "trappole", "verifica_legge", "scadenze", "contromossa", "pii_per_pagina"]
+};
+
+const CHAT_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    fuori_tema: { type: "BOOLEAN" },
+    risposta: { type: "STRING" },
+    aggiorna_pec: { type: "BOOLEAN" },
+    nuovo_oggetto_pec: { type: "STRING" },
+    nuovo_testo_pec: { type: "STRING" }
+  },
+  required: ["fuori_tema", "risposta", "aggiorna_pec", "nuovo_oggetto_pec", "nuovo_testo_pec"]
+};
+
+/* --- INIZIALIZZAZIONE --- */
+window.addEventListener("DOMContentLoaded", async () => {
+  const k = localStorage.getItem("radar_gemini_key");
+  if (k) document.getElementById("apiKeyInput").value = k;
+  else document.getElementById("apiBox").style.display = "block";
+
+  document.getElementById("cam").addEventListener("change", function() { handleFileSelection(this); });
+  document.getElementById("doc").addEventListener("change", function() { handleFileSelection(this); });
+
+  await updateArchiveCounters();
+
+  const lastActiveId = localStorage.getItem("radar_last_active_id");
+  if (lastActiveId) {
+    const savedReport = await getReportById(lastActiveId);
+    if (savedReport) {
+      loadSavedReportIntoDashboard(savedReport);
+      return;
+    }
+  }
+
+  // Ripristina eventuali foto già scattate prima di un ricaricamento forzato della fotocamera Android
+  await restoreQueueFromDB();
+});
+
+function toggleApiBox() {
+  const b = document.getElementById("apiBox");
+  b.style.display = b.style.display === "block" ? "none" : "block";
+}
+
+function saveApiKey() {
+  const v = document.getElementById("apiKeyInput").value.trim();
+  if (!v) return alert("Inserisci una API Key valida.");
+  localStorage.setItem("radar_gemini_key", v);
+  document.getElementById("apiBox").style.display = "none";
+  showError("");
+}
+
+/* --- GESTIONE ACQUISIZIONE FOTO E FILE --- */
+async function handleFileSelection(inputEl) {
+  if (!inputEl.files || inputEl.files.length === 0) return;
+  showError("");
+  const files = Array.from(inputEl.files);
+  showStatus(`⏳ Elaborazione di ${files.length} ${files.length === 1 ? 'pagina' : 'pagine'}...`);
+
+  try {
+    for (const file of files) {
+      const lowerName = (file.name || "").toLowerCase();
+      const isPdf = file.type === "application/pdf" || lowerName.endsWith(".pdf");
+      const isImage = !isPdf && (file.type.startsWith("image/") || /\.(jpg|jpeg|png|webp|heic|heif|bmp)$/i.test(lowerName) || inputEl.id === "cam");
+
+      if (isImage) {
+        const processed = await processCameraImage(file, 1600, 0.85);
+        pagesQueue.push({
+          name: file.name || `Pagina_${pagesQueue.length + 1}.jpg`,
+          mimeType: processed.mimeType,
+          base64: processed.base64,
+          previewUrl: processed.dataUrl,
+          isImage: true
+        });
+      } else {
+        const b64 = await fileToBase64(file);
+        pagesQueue.push({
+          name: file.name || "documento.pdf",
+          mimeType: isPdf ? "application/pdf" : (file.type || "application/octet-stream"),
+          base64: b64,
+          previewUrl: null,
+          isImage: false
+        });
+      }
+    }
+    // Salva subito su IndexedDB così se Android ricarica la pagina allo scatto successivo non si perde nulla!
+    await persistQueueToDB();
+    showStatus(`✓ Pagina acquisita! Totale pronte: ${pagesQueue.length}`);
+    setTimeout(() => showStatus(""), 2500);
+    updateQueueUI();
+  } catch (err) {
+    showStatus("");
+    showError("⚠️ Errore durante l'acquisizione: " + (err.message || err));
+  } finally {
+    inputEl.value = "";
+  }
+}
+
+async function processCameraImage(file, maxDim, quality) {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const result = await new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (!w || !h) return reject(new Error("Immagine vuota"));
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          const c = document.createElement("canvas");
+          c.width = w;
+          c.height = h;
+          const ctx = c.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = c.toDataURL("image/jpeg", quality);
+          resolve({ dataUrl, base64: dataUrl.split(",")[1], mimeType: "image/jpeg" });
+        } catch (e) { reject(e); }
+      };
+      img.onerror = () => reject(new Error("Formato non decodificabile su Canvas"));
+      img.src = objectUrl;
+    });
+    URL.revokeObjectURL(objectUrl);
+    return result;
+  } catch (err) {
+    URL.revokeObjectURL(objectUrl);
+    const rawUrl = await new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result);
+      r.onerror = () => rej(new Error("Impossibile leggere il file dalla fotocamera"));
+      r.readAsDataURL(file);
+    });
+    return {
+      dataUrl: rawUrl,
+      base64: rawUrl.split(",")[1],
+      mimeType: file.type || "image/jpeg"
+    };
+  }
+}
+
+async function removePage(idx) {
+  pagesQueue.splice(idx, 1);
+  await persistQueueToDB();
+  updateQueueUI();
+}
+
+async function clearQueue() {
+  pagesQueue = [];
+  await clearPersistedQueueDB();
+  updateQueueUI();
+}
+
+function updateQueueUI() {
+  const box = document.getElementById("queueBox");
+  const grid = document.getElementById("thumbGrid");
+  const btnCam = document.getElementById("btnCam");
+  const btnAnalyze = document.getElementById("btnAnalyze");
+
+  if (pagesQueue.length === 0) {
+    box.style.display = "none";
+    btnCam.innerText = "📷 SCATTA FOTO (PAGINA 1)";
+    return;
+  }
+
+  box.style.display = "block";
+  document.getElementById("queueCount").innerText = `Pagine acquisite: ${pagesQueue.length}`;
+  btnCam.innerText = `➕ SCATTA ALTRA PAGINA (PAG. ${pagesQueue.length + 1})`;
+  btnAnalyze.innerText = pagesQueue.length === 1 ? "🚀 ANALIZZA PAGINA" : `🚀 ANALIZZA TUTTE LE ${pagesQueue.length} PAGINE`;
+
+  grid.innerHTML = pagesQueue.map((p, i) => `
+    <div class="thumb-item">
+      ${p.isImage ? `<img src="${p.previewUrl}">` : `<div class="thumb-pdf">📄 ${p.name}</div>`}
+      <span class="thumb-badge">Pag. ${i + 1}</span>
+      <button type="button" class="thumb-del" onclick="removePage(${i})">✕</button>
+    </div>
+  `).join("");
+}
+
+async function analyzeAll() {
+  if (!pagesQueue.length) return;
+  const apiKey = localStorage.getItem("radar_gemini_key");
+  if (!apiKey) {
+    document.getElementById("apiBox").style.display = "block";
+    showError("⚠️ Inserisci prima la tua Gemini API Key qui sopra.");
+    return;
+  }
+
+  showView("loaderView");
+  document.getElementById("loaderTitle").innerText = `Analisi di ${pagesQueue.length} ${pagesQueue.length === 1 ? 'pagina' : 'pagine'} in corso...`;
+  showError("");
+
+  try {
+    const parts = [{ text: `Analizza questo fascicolo composto da ${pagesQueue.length} elementi in ordine sequenziale.` }];
+    let imgCounter = 0;
+    pagesQueue.forEach((p, idx) => {
+      if (p.isImage) {
+        parts.push({ text: `--- INIZIO IMMAGINE PAGINA ${idx + 1} (image_index: ${imgCounter}) ---` });
+        parts.push({ inlineData: { mimeType: p.mimeType, data: p.base64 } });
+        imgCounter++;
+      } else {
+        parts.push({ text: `--- DOCUMENTO PDF ALLEGATO (${p.name}) ---` });
+        parts.push({ inlineData: { mimeType: p.mimeType, data: p.base64 } });
+      }
+    });
+
+    const payload = {
+      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+      contents: [{ role: "user", parts }],
+      generationConfig: { responseMimeType: "application/json", responseSchema: RESPONSE_SCHEMA, temperature: 0.2 }
+    };
+
+    const parsed = await callGeminiWithFallback(apiKey, payload);
+    const imagePreviews = pagesQueue.filter(p => p.isImage).map(p => p.previewUrl);
+
+    const newReport = {
+      id: "rep_" + Date.now(),
+      timestamp: Date.now(),
+      dateStr: new Date().toLocaleString("it-IT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+      totalPages: pagesQueue.length,
+      analysis: parsed,
+      imagePreviews: imagePreviews,
+      chatHistory: [],
+      chatMessagesUI: []
+    };
+
+    await saveReportToDB(newReport);
+    await clearPersistedQueueDB();
+    pagesQueue = [];
+    loadSavedReportIntoDashboard(newReport);
+  } catch (err) {
+    showView("homeView");
+    showError("❌ Errore: " + err.message);
+  }
+}
+
+function loadSavedReportIntoDashboard(report) {
+  currentReport = report;
+  localStorage.setItem("radar_last_active_id", report.id);
+  const data = report.analysis;
+
+  document.getElementById("resSintesi").innerText = data.sintesi;
+  document.getElementById("resTrappole").innerHTML = data.trappole.length
+    ? data.trappole.map(t => `<li><span class="tag tag-${t.gravita}">${t.gravita}</span><strong>${t.titolo}:</strong> ${t.spiegazione}</li>`).join("")
+    : "<li>Nessuna trappola evidente rilevata.</li>";
+  document.getElementById("resLegge").innerHTML = data.verifica_legge.map(l =>
+    `<li><span class="tag ${l.esito === "regolare" ? "tag-ok" : "tag-alta"}">${l.esito}</span><strong>${l.norma}:</strong> ${l.dettaglio}</li>`
+  ).join("");
+
+  const scadList = document.getElementById("resScadenze");
+  const icsDiv = document.getElementById("icsButtons");
+  icsDiv.innerHTML = "";
+  if (data.scadenze.length) {
+    scadList.innerHTML = data.scadenze.map(s => `<li><strong>${s.data_iso}</strong> — ${s.azione}: ${s.dettaglio}</li>`).join("");
+    data.scadenze.forEach(s => {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s.data_iso)) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn btn-secondary btn-small";
+        btn.innerText = `📅 Salva promemoria (${s.data_iso})`;
+        btn.onclick = () => downloadICS(s.azione, s.data_iso, s.dettaglio);
+        icsDiv.appendChild(btn);
+      }
+    });
+  } else {
+    scadList.innerHTML = "<li>Nessuna scadenza critica rilevata.</li>";
+  }
+
+  const gallery = document.getElementById("gdprGallery");
+  const gdprInfo = document.getElementById("gdprInfo");
+  const btnAllPdf = document.getElementById("btnDownloadAllPdf");
+  gallery.innerHTML = "";
+  redactedCanvases = [];
+
+  const previews = report.imagePreviews || [];
+  if (previews.length > 0) {
+    let totalBoxes = 0;
+    btnAllPdf.style.display = "flex";
+    previews.forEach((previewUrl, idx) => {
+      const pagePii = (data.pii_per_pagina || []).find(item => item.page_index === idx);
+      const boxes = pagePii ? pagePii.boxes : [];
+      totalBoxes += boxes.length;
+
+      const wrap = document.createElement("div");
+      wrap.className = "gdpr-item";
+      wrap.innerHTML = `<div style="font-size:12px;font-weight:700;color:#1e293b">Pagina ${idx + 1} (${boxes.length} dati oscurati)</div>`;
+      
+      const canvas = document.createElement("canvas");
+      wrap.appendChild(canvas);
+      redactedCanvases.push(canvas);
+
+      const dlBtn = document.createElement("button");
+      dlBtn.type = "button";
+      dlBtn.className = "btn btn-dark btn-small";
+      dlBtn.innerText = `⬇️ Scarica Pagina ${idx + 1} (PNG)`;
+      dlBtn.onclick = () => {
+        const link = document.createElement("a");
+        link.download = `pagina-${idx + 1}-oscurata-gdpr.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      };
+      wrap.appendChild(dlBtn);
+      gallery.appendChild(wrap);
+
+      drawRedactedCanvas(canvas, previewUrl, boxes);
+    });
+    gdprInfo.innerText = `Oscurati complessivamente ${totalBoxes} campi personali su ${previews.length} ${previews.length === 1 ? 'pagina' : 'pagine'}.`;
+  } else {
+    btnAllPdf.style.display = "none";
+    gdprInfo.innerText = "Documento PDF: l'oscuramento grafico su tela è attivo per le acquisizioni fotografiche/immagini.";
+  }
+
+  document.getElementById("resPecOggetto").innerText = "Oggetto: " + data.contromossa.oggetto_pec;
+  document.getElementById("resPecTesto").innerText = data.contromossa.testo_bozza;
+
+  const chatLog = document.getElementById("chatLog");
+  chatLog.innerHTML = "";
+  (report.chatMessagesUI || []).forEach(m => appendChatMsg(m.text, m.type, false));
+
+  showView("dashView");
+}
+
+async function openArchive() {
+  const list = await getAllReportsFromDB();
+  const container = document.getElementById("archiveList");
+  if (!list.length) {
+    container.innerHTML = `<p style="font-size:13.5px;color:#64748b;text-align:center;padding:20px 0">Nessun referto salvato nell'archivio.</p>`;
+  } else {
+    container.innerHTML = list.map(r => {
+      const trapCount = (r.analysis.trappole || []).length;
+      return `
+        <div class="arch-card">
+          <div class="arch-top">
+            <span class="arch-date">📅 ${r.dateStr} • ${r.totalPages} pag.</span>
+            <button type="button" class="arch-del" onclick="removeArchived('${r.id}')">Elimina</button>
+          </div>
+          <div class="arch-summary">${r.analysis.sintesi}</div>
+          <div class="arch-meta">
+            <span class="tag ${trapCount > 0 ? 'tag-alta' : 'tag-ok'}">${trapCount} trappole</span>
+            <button type="button" class="arch-open" onclick="openArchivedReport('${r.id}')">Apri Referto →</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+  showView("archiveView");
+}
+
+async function openArchivedReport(id) {
+  const rep = await getReportById(id);
+  if (rep) loadSavedReportIntoDashboard(rep);
+}
+
+async function removeArchived(id) {
+  if (!confirm("Vuoi eliminare definitivamente questo referto dall'archivio?")) return;
+  await deleteReportFromDB(id);
+  openArchive();
+}
+
+async function callGeminiWithFallback(apiKey, payload) {
+  let lastErr = "Errore API";
+  for (const model of MODELS) {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (res.ok) {
+      return JSON.parse(data.candidates[0].content.parts[0].text);
+    }
+    lastErr = data.error?.message || `Errore su ${model}`;
+    if (!lastErr.toLowerCase().includes("not found") && !lastErr.toLowerCase().includes("no longer") && !lastErr.toLowerCase().includes("supported")) {
+      throw new Error(lastErr);
+    }
+  }
+  throw new Error(lastErr);
+}
+
+function drawRedactedCanvas(canvas, dataUrl, boxes) {
+  const img = new Image();
+  img.onload = () => {
+    canvas.width = img.width;
+    canvas.height = img.height;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img, 0, 0);
+    ctx.fillStyle = "#000000";
+    boxes.forEach(b => {
+      if (b.length === 4) {
+        const [ymin, xmin, ymax, xmax] = b;
+        const x = Math.max(0, (xmin / 1000) * img.width - 3);
+        const y = Math.max(0, (ymin / 1000) * img.height - 3);
+        const w = Math.min(img.width - x, ((xmax - xmin) / 1000) * img.width + 6);
+        const h = Math.min(img.height - y, ((ymax - ymin) / 1000) * img.height + 6);
+        ctx.fillRect(x, y, w, h);
+      }
+    });
+  };
+  img.src = dataUrl;
+}
+
+function downloadAllGdprPdf() {
+  if (!redactedCanvases.length) return;
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF({ orientation: "p", unit: "mm", format: "a4" });
+  const pageWidth = pdf.internal.pageSize.getWidth();
+  const pageHeight = pdf.internal.pageSize.getHeight();
+
+  redactedCanvases.forEach((canvas, index) => {
+    if (index > 0) pdf.addPage();
+    const imgData = canvas.toDataURL("image/jpeg", 0.9);
+    const ratio = Math.min(pageWidth / canvas.width, pageHeight / canvas.height);
+    const w = canvas.width * ratio;
+    const h = canvas.height * ratio;
+    const x = (pageWidth - w) / 2;
+    const y = (pageHeight - h) / 2;
+    pdf.addImage(imgData, "JPEG", x, y, w, h);
+  });
+
+  pdf.save("fascicolo-oscurato-gdpr.pdf");
+}
+
+function sendQuickPrompt(text) {
+  document.getElementById("chatInput").value = text;
+  sendChat();
+}
+
+async function sendChat() {
+  if (!currentReport) return;
+  const input = document.getElementById("chatInput");
+  const sendBtn = document.getElementById("chatSendBtn");
+  const userText = input.value.trim();
+  if (!userText) return;
+
+  const apiKey = localStorage.getItem("radar_gemini_key");
+  if (!apiKey) return alert("API Key mancante.");
+
+  appendChatMsg(userText, "user", true);
+  input.value = "";
+  input.disabled = true;
+  sendBtn.disabled = true;
+
+  const loadingBubble = appendChatMsg("Sto verificando sul documento...", "ai", false);
+
+  const d = currentReport.analysis;
+  const docContext = `SINTESI: ${d.sintesi}
+DETTAGLI DOCUMENTO: ${d.riassunto_tecnico_completo}
+TRAPPOLE RILEVATE: ${JSON.stringify(d.trappole)}
+VERIFICA LEGGE: ${JSON.stringify(d.verifica_legge)}
+SCADENZE: ${JSON.stringify(d.scadenze)}
+BOZZA PEC ATTUALE:
+Oggetto: ${d.contromossa.oggetto_pec}
+${d.contromossa.testo_bozza}`;
+
+  const GUARDRAIL_PROMPT = `Sei l'assistente legale verticale di RADAR-TRAPPOLA dedicato ESCLUSIVAMENTE al documento appena analizzato dall'utente.
+CONTESTO DEL DOCUMENTO ANALIZZATO:
+${docContext}
+
+REGOLE RIGIDE DI SICUREZZA E PERTINENZA:
+1. Puoi rispondere SOLO a domande, chiarimenti, scenari legali, rischi o richieste di riscrittura/modifica della PEC strettamente collegati al documento sopra riportato e alla relativa normativa italiana.
+2. Se l'utente fa una domanda fuori tema, generica, personale non legata all'atto, devi impostare "fuori_tema": true e rispondere ESATTAMENTE: "⚠️ Questa richiesta esula dalla materia di questo documento. Posso aiutarti esclusivamente a chiarire clausole, scadenze, rischi legali o modificare la bozza di risposta relativa all'atto appena scansionato."
+3. Se l'utente chiede di modificare, integrare o riscrivere la bozza PEC/contromossa, imposta "aggiorna_pec": true e fornisci il testo completo aggiornato in "nuovo_oggetto_pec" e "nuovo_testo_pec", spiegando brevemente nella "risposta" cosa hai modificato. Altrimenti imposta "aggiorna_pec": false.`;
+
+  currentReport.chatHistory.push({ role: "user", parts: [{ text: userText }] });
+
+  try {
+    const payload = {
+      systemInstruction: { parts: [{ text: GUARDRAIL_PROMPT }] },
+      contents: currentReport.chatHistory,
+      generationConfig: { responseMimeType: "application/json", responseSchema: CHAT_SCHEMA, temperature: 0.2 }
+    };
+
+    const resObj = await callGeminiWithFallback(apiKey, payload);
+    loadingBubble.remove();
+
+    if (resObj.fuori_tema) {
+      appendChatMsg(resObj.risposta, "warn", true);
+      currentReport.chatHistory.pop();
+    } else {
+      appendChatMsg(resObj.risposta, "ai", true);
+      currentReport.chatHistory.push({ role: "model", parts: [{ text: resObj.risposta }] });
+
+      if (resObj.aggiorna_pec && resObj.nuovo_testo_pec) {
+        currentReport.analysis.contromossa.oggetto_pec = resObj.nuovo_oggetto_pec || currentReport.analysis.contromossa.oggetto_pec;
+        currentReport.analysis.contromossa.testo_bozza = resObj.nuovo_testo_pec;
+        document.getElementById("resPecOggetto").innerText = "Oggetto: " + currentReport.analysis.contromossa.oggetto_pec;
+        document.getElementById("resPecTesto").innerText = currentReport.analysis.contromossa.testo_bozza;
+        appendChatMsg("✅ Ho aggiornato e salvato la nuova Bozza PEC qui sopra!", "ai", true);
+      }
+    }
+    await saveReportToDB(currentReport);
+  } catch (err) {
+    loadingBubble.remove();
+    appendChatMsg("❌ Errore durante la risposta: " + err.message, "warn", false);
+    currentReport.chatHistory.pop();
+  } finally {
+    input.disabled = false;
+    sendBtn.disabled = false;
+    input.focus();
+  }
+}
+
+function appendChatMsg(text, type, saveToState) {
+  const log = document.getElementById("chatLog");
+  const div = document.createElement("div");
+  div.className = "msg " + (type === "user" ? "msg-user" : type === "warn" ? "msg-warn" : "msg-ai");
+  div.innerText = text;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+  if (saveToState && currentReport) {
+    currentReport.chatMessagesUI.push({ text, type });
+  }
+  return div;
+}
+
+function downloadICS(title, dateIso, desc) {
+  const d = dateIso.replace(/-/g, "");
+  const ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//RADAR-TRAPPOLA//IT","BEGIN:VEVENT",`DTSTART;VALUE=DATE:${d}`,`DTEND;VALUE=DATE:${d}`,`SUMMARY:⚠️ RADAR-TRAPPOLA: ${title}`,`DESCRIPTION:${desc.replace(/
+/g," ")}`,"END:VEVENT","END:VCALENDAR"].join("
+");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+  link.download = `scadenza-${dateIso}.ics`;
+  link.click();
+}
+
+function copyPec() {
+  navigator.clipboard.writeText(`${document.getElementById("resPecOggetto").innerText}
+
+${document.getElementById("resPecTesto").innerText}`);
+  alert("✓ Bozza PEC copiata negli appunti!");
+}
+
+function showView(id) {
+  ["homeView","archiveView","loaderView","dashView"].forEach(v => document.getElementById(v).style.display = v === id ? "block" : "none");
+}
+
+function fileToBase64(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result.split(",")[1]);
+    r.onerror = () => rej(new Error("Impossibile leggere il file selezionato"));
+    r.readAsDataURL(file);
+  });
+}
+
+async function goHome() {
+  pagesQueue = [];
+  redactedCanvases = [];
+  currentReport = null;
+  localStorage.removeItem("radar_last_active_id");
+  await clearPersistedQueueDB();
+  showError("");
+  showStatus("");
+  updateQueueUI();
+  updateArchiveCounters();
+  showView("homeView");
+}
+</script>
+</body>
+</html>
