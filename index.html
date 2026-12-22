@@ -2,946 +2,1814 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>RADAR-TRAPPOLA | Analisi Legale Documenti · V24</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>RADAR-TRAPPOLA | Analisi documenti e verifica giuridica · V23</title>
 <style>
-  :root {
-    --bg: #0f172a;
-    --card: #1e293b;
-    --card-border: #334155;
-    --text: #f8fafc;
-    --muted: #94a3b8;
-    --primary: #f43f5e;
-    --primary-hover: #e11d48;
-    --secondary: #4f46e5;
-    --success: #10b981;
-    --warning: #f59e0b;
-    --danger: #ef4444;
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100dvh;
+    background: linear-gradient(145deg, #f4f6ff 0%, #e9eeff 50%, #fdf2f5 100%);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    display: flex; align-items: flex-start; justify-content: center; padding: 16px;
+    color: #1e2438;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-  body { background: var(--bg); color: var(--text); padding: 14px; max-width: 720px; margin: 0 auto; line-height: 1.5; }
-  header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; margin-bottom: 14px; }
-  .brand { font-weight: 800; font-size: 1.05rem; letter-spacing: 0.4px; display: flex; align-items: center; gap: 8px; }
-  .badge { background: #334155; color: #38bdf8; font-size: 0.72rem; padding: 2px 7px; border-radius: 6px; font-weight: 700; }
-  .header-actions { display: flex; gap: 8px; }
-  .icon-btn { background: #334155; color: var(--text); border: none; padding: 8px 11px; border-radius: 10px; font-weight: 600; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; gap: 5px; }
-  .icon-btn:active { transform: scale(0.97); }
+  .container {
+    width: 100%; max-width: 460px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid #fff;
+    border-radius: 28px;
+    padding: 24px 20px;
+    box-shadow: 0 20px 50px rgba(30, 36, 56, 0.08);
+    position: relative;
+  }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .badge-version { font-size: 11px; font-weight: 800; background: #eef2ff; color: #4338ca; padding: 5px 11px; border-radius: 20px; }
+  .top-actions { display: flex; gap: 8px; }
+  .icon-btn {
+    background: #f3f4f6; border: none; border-radius: 20px;
+    height: 34px; padding: 0 12px; cursor: pointer; font-size: 13px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; gap: 4px; color: #1e2438;
+  }
+  .home-view { text-align: center; }
+  .icon-box {
+    width: 68px; height: 68px; margin: 0 auto 12px; border-radius: 20px;
+    background: linear-gradient(135deg, #ff4d6d 0%, #6366f1 60%, #10b981 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; color: #fff; box-shadow: 0 10px 24px rgba(99, 102, 241, 0.25);
+  }
+  h1 { margin: 0 0 6px; font-size: 22px; font-weight: 800; color: #111827; }
+  .subtitle { margin: 0 0 18px; font-size: 13.5px; line-height: 1.45; color: #4b5563; }
 
-  .card { background: var(--card); border: 1px solid var(--card-border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
-  .api-box { display: none; border-color: #f59e0b; }
-  .api-box.open { display: block; }
-  .api-row { display: flex; gap: 8px; margin-top: 8px; }
-  input[type="password"], input[type="text"] { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 0.9rem; }
-  .btn { border: none; border-radius: 12px; padding: 13px 16px; font-weight: 700; font-size: 0.95rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: 0.15s; width: 100%; }
-  .btn:active { transform: scale(0.98); }
-  .btn-primary { background: var(--primary); color: #fff; }
-  .btn-secondary { background: var(--secondary); color: #fff; }
-  .btn-success { background: var(--success); color: #064e3b; }
-  .btn-dark { background: #334155; color: #fff; width: auto; padding: 8px 12px; font-size: 0.82rem; }
-  .btn-sm { padding: 8px 12px; font-size: 0.84rem; width: auto; }
-
-  .hero-tag { color: #38bdf8; font-size: 0.75rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
-  h1 { font-size: 1.5rem; font-weight: 900; margin-bottom: 6px; line-height: 1.2; }
-  .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 12px; }
-  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
-  .pill { background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); font-size: 0.78rem; padding: 4px 9px; border-radius: 20px; font-weight: 600; }
-
-  .grid-types { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
-  .type-item { background: #0f172a; border: 1px solid #334155; border-radius: 11px; padding: 10px; font-size: 0.82rem; display: flex; align-items: flex-start; gap: 8px; }
-  .type-item strong { display: block; color: #f8fafc; font-size: 0.86rem; }
-  .type-item span { color: var(--muted); font-size: 0.76rem; }
-
+  /* BOX CODA PAGINE + ANALIZZA (SEMPRE BEN VISIBILE IN ALTO) */
+  .queue-box {
+    background: #ecfdf5; border: 2px solid #10b981; border-radius: 18px;
+    padding: 14px; margin-bottom: 16px; text-align: left;
+  }
   .queue-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  .thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-  .thumb { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid #475569; aspect-ratio: 3/4; background: #0f172a; }
-  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .thumb-num { position: absolute; bottom: 4px; left: 4px; background: rgba(15,23,42,0.85); color: #fff; font-size: 0.7rem; padding: 2px 6px; border-radius: 5px; font-weight: 700; }
-  .thumb-del { position: absolute; top: 4px; right: 4px; background: rgba(239,68,68,0.92); color: #fff; border: none; width: 22px; height: 22px; border-radius: 50%; font-weight: 800; font-size: 0.75rem; cursor: pointer; }
+  .queue-title { font-size: 13.5px; font-weight: 800; color: #065f46; }
+  .clear-btn { background: #fee2e2; color: #b91c1c; border: none; border-radius: 8px; padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .thumbs-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; min-height: 24px; }
+  .thumb-item {
+    position: relative; width: 58px; height: 74px; border-radius: 8px;
+    overflow: hidden; border: 2px solid #10b981; background: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800;
+  }
+  .thumb-item img { width: 100%; height: 100%; object-fit: cover; }
+  .thumb-badge {
+    position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.7);
+    color: #fff; font-size: 9px; text-align: center; padding: 2px 0;
+  }
+  .thumb-del {
+    position: absolute; top: 2px; right: 2px; width: 18px; height: 18px;
+    background: #ef4444; color: #fff; border: none; border-radius: 50%;
+    font-size: 11px; line-height: 18px; text-align: center; padding: 0; cursor: pointer;
+  }
 
-  .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-  .status-bar { margin-top: 12px; padding: 9px 12px; border-radius: 10px; background: #0f172a; border: 1px solid #334155; font-size: 0.82rem; color: #cbd5e1; }
-  .status-bar.err { border-color: var(--danger); color: #fca5a5; background: rgba(239,68,68,0.12); }
-  .status-bar.ok { border-color: var(--success); color: #6ee7b7; }
+  /* RIQUADRI INPUT NATIVI SEQUENZIALI */
+  .picker-card {
+    border-radius: 16px; padding: 14px; margin-bottom: 12px; text-align: left;
+  }
+  .picker-cam { background: #fff1f2; border: 1.5px solid #fda4af; }
+  .picker-doc { background: #eef2ff; border: 1.5px solid #c7d2fe; }
+  .picker-label { display: block; font-size: 13.5px; font-weight: 800; margin-bottom: 8px; }
+  .picker-cam .picker-label { color: #be123c; }
+  .picker-doc .picker-label { color: #3730a3; }
+  input[type="file"] {
+    width: 100%; font-size: 13px; background: #fff; padding: 8px;
+    border-radius: 10px; border: 1px solid #cbd5e1; color: #1e293b;
+  }
 
-  .loader { display: none; text-align: center; padding: 28px 16px; }
-  .loader.active { display: block; }
-  .spinner { width: 42px; height: 42px; border: 4px solid #334155; border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 12px; }
-  @keyframes spin { to { transform: rotate(360deg); } }
+  .btn {
+    width: 100%; padding: 15px; border-radius: 14px; font-size: 14px; font-weight: 800;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; border: none;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-analyze {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: #fff; box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+  }
+  .btn-secondary { background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; }
+  .btn-dark { background: #1e2438; color: #fff; }
+  .btn-green { background: #10b981; color: #fff; }
+  .btn-small { padding: 10px 12px; font-size: 12.5px; border-radius: 10px; margin-top: 8px; }
 
-  /* Dashboard */
-  .view { display: none; }
-  .view.active { display: block; }
-  .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
-  .kpi { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 10px; text-align: center; }
-  .kpi-val { font-size: 1.35rem; font-weight: 900; }
-  .kpi-lbl { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+  .status-bar {
+    margin-top: 10px; padding: 8px 12px; border-radius: 10px;
+    background: #f1f5f9; font-size: 12px; color: #475569; text-align: center; font-weight: 600;
+  }
+  .error-msg {
+    display: none; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c;
+    padding: 10px; border-radius: 12px; font-size: 12.5px; font-weight: 700; margin-top: 10px; text-align: left;
+  }
 
-  .stars-box { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border: 1px solid #475569; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
-  .stars-score { font-size: 1.35rem; color: #fbbf24; font-weight: 900; letter-spacing: 1px; }
-  .star-dim { display: flex; justify-content: space-between; font-size: 0.83rem; padding: 5px 0; border-bottom: 1px solid #1e293b; }
+  .api-box {
+    display: none; background: #f8fafc; border: 1px solid #e2e8f0;
+    border-radius: 16px; padding: 14px; margin-bottom: 16px; text-align: left;
+  }
+  .api-box label { font-size: 12px; font-weight: 700; color: #334155; display: block; margin-bottom: 6px; }
+  .api-box input { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 13px; margin-bottom: 8px; }
 
-  .sec-title { font-size: 1.05rem; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; gap: 7px; }
-  .risk-item { background: rgba(239,68,68,0.1); border-left: 4px solid var(--danger); padding: 11px 12px; border-radius: 10px; margin-bottom: 9px; }
-  .risk-item strong { color: #fca5a5; display: block; margin-bottom: 3px; font-size: 0.92rem; }
-  .risk-item p { font-size: 0.86rem; color: #e2e8f0; }
+  .loader-view { display: none; text-align: center; padding: 40px 10px; }
+  .spinner {
+    width: 48px; height: 48px; border: 4px solid #e0e7ff;
+    border-top: 4px solid #6366f1; border-radius: 50%;
+    animation: spin 0.9s linear infinite; margin: 0 auto 16px;
+  }
+  @keyframes spin { 100% { transform: rotate(360deg); } }
 
-  .law-item { background: rgba(79,70,229,0.12); border-left: 4px solid #818cf8; padding: 11px 12px; border-radius: 10px; margin-bottom: 9px; }
-  .law-item strong { color: #c7d2fe; display: block; margin-bottom: 3px; font-size: 0.9rem; }
-  .law-item p { font-size: 0.85rem; color: #e2e8f0; }
+  /* ARCHIVIO */
+  .archive-view { display: none; text-align: left; }
+  .archive-item {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 14px;
+    padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
 
-  .deadline-item { background: rgba(245,158,11,0.12); border-left: 4px solid var(--warning); padding: 11px 12px; border-radius: 10px; margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  /* DASHBOARD */
+  .dash-view { display: none; text-align: left; }
+  .dash-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #e5e7eb; }
+  .section-card { background: #fff; border-radius: 16px; padding: 14px; margin-bottom: 12px; border: 1px solid #f1f5f9; box-shadow: 0 3px 10px rgba(0,0,0,0.03); }
+  .section-card h3 { margin: 0 0 8px; font-size: 14px; font-weight: 800; }
+  .card-green { border-left: 4px solid #10b981; }
+  .card-red { border-left: 4px solid #ef4444; background: #fffafa; }
+  .card-blue { border-left: 4px solid #6366f1; }
+  .card-yellow { border-left: 4px solid #f59e0b; background: #fffdf7; }
+  .card-dark { border-left: 4px solid #1e2438; }
 
-  .gdpr-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 10px; }
-  .gdpr-page { background: #0f172a; padding: 10px; border-radius: 12px; border: 1px solid #334155; }
-  .gdpr-page canvas { width: 100%; height: auto; border-radius: 8px; display: block; margin-bottom: 8px; }
+  .item-list { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; color: #374151; }
+  .item-list li { margin-bottom: 6px; }
+  .tag { display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; margin-right: 4px; text-transform: uppercase; }
+  .tag-alta { background: #fee2e2; color: #b91c1c; }
+  .tag-media { background: #fef3c7; color: #b45309; }
+  .tag-ok { background: #d1fae5; color: #065f46; }
 
-  .pec-box { width: 100%; min-height: 170px; background: #0f172a; color: #f8fafc; border: 1px solid #475569; border-radius: 12px; padding: 12px; font-size: 0.86rem; line-height: 1.5; resize: vertical; margin-bottom: 10px; }
+  .pec-box {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+    padding: 10px; font-size: 12px; line-height: 1.45; color: #1e293b;
+    white-space: pre-wrap; max-height: 160px; overflow-y: auto;
+  }
+  .chat-log {
+    max-height: 180px; overflow-y: auto; margin-bottom: 8px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .chat-msg { padding: 8px 10px; border-radius: 10px; font-size: 12.5px; line-height: 1.4; }
+  .chat-user { background: #eef2ff; color: #1e1b4b; align-self: flex-end; max-width: 88%; }
+  .chat-ai { background: #f1f5f9; color: #0f172a; align-self: flex-start; max-width: 92%; }
+  .chat-row { display: flex; gap: 6px; }
+  .chat-row input { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 13px; }
+  .chat-row button { padding: 0 14px; border-radius: 10px; border: none; background: #4f46e5; color: #fff; font-weight: 700; cursor: pointer; }
+  .quick-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+  .chip { background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; border-radius: 12px; padding: 4px 9px; font-size: 11px; font-weight: 700; cursor: pointer; }
+  canvas { width: 100%; border-radius: 10px; border: 1px solid #cbd5e1; margin-top: 8px; display: block; }
 
-  .chat-log { max-height: 280px; overflow-y: auto; background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 10px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
-  .msg { padding: 9px 12px; border-radius: 11px; font-size: 0.86rem; max-width: 90%; white-space: pre-wrap; }
-  .msg.user { background: var(--secondary); color: #fff; align-self: flex-end; }
-  .msg.ai { background: #1e293b; border: 1px solid #334155; color: #f1f5f9; align-self: flex-start; }
-  .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-  .chip { background: #334155; color: #e2e8f0; border: none; padding: 6px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
-  .chat-input-row { display: flex; gap: 8px; }
+  /* RADAR UI refresh: acquisizione foto e dashboard */
+  .container { transition: max-width .2s ease, padding .2s ease; }
+  .container.dashboard-mode { max-width: 1040px; padding: 28px; }
+  .gallery-picker { background: linear-gradient(135deg,#f3f5ff 0%,#f8faff 100%); border: 1.5px solid #c7d2fe; padding: 18px; }
+  .gallery-picker .picker-label { color: #312e81; font-size: 15px; }
+  .picker-help { margin: 0 0 13px; color: #475569; font-size: 12.5px; line-height: 1.55; }
+  .gallery-select, .camera-select { display: flex; text-decoration: none; }
+  .camera-select { background: linear-gradient(135deg,#fb7185,#e11d48); color: #fff; border: 0; margin-bottom: 9px; }
+  #docInput, #cameraInput { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+  .picker-note { margin-top: 9px; color: #64748b; font-size: 10.5px; line-height: 1.4; }
+  .queue-box { box-shadow: 0 8px 22px rgba(16,185,129,.08); }
+  .thumb-item { width: 68px; height: 86px; }
+  .thumb-item img { display: block; background: #f8fafc; }
+  .dash-view { display: none; }
+  .dashboard-mode .dash-view { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+  .dashboard-mode .dash-header { grid-column: 1 / -1; margin: 0 0 2px; padding: 0 0 16px; align-items: center; }
+  .dashboard-mode .dash-header h2 { font-size: 24px !important; letter-spacing: -.5px; }
+  .dashboard-mode .section-card { margin: 0; padding: 20px; border: 1px solid #e8edf5; border-radius: 20px; box-shadow: 0 8px 24px rgba(30,41,59,.055); }
+  .dashboard-mode .section-card h3 { font-size: 15px; margin-bottom: 12px; color: #182238; }
+  .dashboard-mode .section-card p, .dashboard-mode .item-list { font-size: 13px; line-height: 1.65; }
+  .dashboard-mode .card-green { background: linear-gradient(145deg,#f0fdf8,#fff 75%); }
+  .dashboard-mode .card-red { background: linear-gradient(145deg,#fff5f5,#fff 75%); }
+  .dashboard-mode .card-blue { background: linear-gradient(145deg,#f4f6ff,#fff 75%); }
+  .dashboard-mode .card-yellow { background: linear-gradient(145deg,#fffbeb,#fff 75%); }
+  .dashboard-mode .card-dark { background: linear-gradient(145deg,#f5f7fb,#fff 75%); }
+  .dashboard-mode .section-card.card-green, .dashboard-mode .section-card.card-dark, .dashboard-mode .section-card:has(#resPecTesto), .dashboard-mode .section-card:has(#chatLog) { grid-column: 1 / -1; }
+  .dashboard-mode .pec-box { max-height: 260px; padding: 14px; font-size: 13px; }
+  .dashboard-mode .chat-log { max-height: 260px; }
+  .dashboard-mode .tag { margin-bottom: 3px; }
+  .dashboard-mode canvas { max-width: 100%; background: #fff; }
+  .dashboard-mode .btn-small { width: auto; min-width: 180px; }
+  .dashboard-mode .dash-header .icon-btn { border: 1px solid #e2e8f0; background: #fff; }
+  .dashboard-mode .section-card.card-red { border-left: 4px solid #ef4444; }
+  .dashboard-mode .section-card.card-blue { border-left: 4px solid #6366f1; }
+  .dashboard-mode .section-card.card-yellow { border-left: 4px solid #f59e0b; }
+  .dashboard-mode .section-card.card-green { border-left: 4px solid #10b981; }
+  @media (max-width: 700px) {
+    .container.dashboard-mode { max-width: 560px; padding: 16px; border-radius: 22px; }
+    .dashboard-mode .dash-view { grid-template-columns: 1fr; gap: 11px; }
+    .dashboard-mode .dash-header, .dashboard-mode .section-card.card-green, .dashboard-mode .section-card.card-dark, .dashboard-mode .section-card:has(#resPecTesto), .dashboard-mode .section-card:has(#chatLog) { grid-column: 1; }
+    .dashboard-mode .dash-header h2 { font-size: 20px !important; }
+    .dashboard-mode .section-card { padding: 16px; }
+  }
 
-  .archive-item { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+
+  /* RADAR V16 — restyling dashboard, solo presentazione: logica invariata */
+  .container.dashboard-mode {
+    width: min(100%, 1180px); max-width: 1180px; padding: 30px;
+    border: 1px solid rgba(255,255,255,.9); border-radius: 30px;
+    background: rgba(255,255,255,.97);
+    box-shadow: 0 28px 80px rgba(30,41,59,.12);
+  }
+  .dashboard-mode .top-bar { margin-bottom: 22px; }
+  .dashboard-mode .badge-version {
+    background: #eef2ff; color: #3730a3; border: 1px solid #dfe4ff;
+    letter-spacing: .04em; padding: 7px 12px;
+  }
+  .dashboard-mode .dash-view { align-items: stretch; gap: 18px; }
+  .dashboard-mode .dash-header {
+    position: relative; overflow: hidden; min-height: 112px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 24px 26px; margin: 0 0 2px; border: 0; border-radius: 22px;
+    color: #fff; background: linear-gradient(118deg,#111c3a 0%,#263b70 58%,#4f46a5 100%);
+    box-shadow: 0 14px 30px rgba(31,47,91,.18);
+  }
+  .dashboard-mode .dash-header::before {
+    content: "ANALISI DOCUMENTALE · RADAR"; display: block;
+    position: absolute; left: 27px; top: 17px; color: #c7d2fe;
+    font-size: 9px; font-weight: 800; letter-spacing: .16em;
+  }
+  .dashboard-mode .dash-header h2 {
+    margin: 14px 0 0 !important; color: #fff; font-size: 27px !important;
+    font-weight: 850; letter-spacing: -.7px;
+  }
+  .dashboard-mode .dash-header .icon-btn {
+    color: #172554; background: rgba(255,255,255,.96); border: 1px solid rgba(255,255,255,.7);
+    min-height: 38px; border-radius: 12px; padding: 0 14px;
+  }
+  .dashboard-mode .section-card {
+    position: relative; min-width: 0; margin: 0; padding: 23px 24px;
+    border: 1px solid #e7ebf3; border-radius: 21px;
+    background-color: #fff; box-shadow: 0 7px 24px rgba(26,39,68,.055);
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .dashboard-mode .section-card h3 {
+    display: flex; align-items: center; gap: 9px;
+    margin: 0 0 15px; color: #18243d; font-size: 15px;
+    line-height: 1.35; font-weight: 850; letter-spacing: -.15px;
+  }
+  .dashboard-mode .section-card p,
+  .dashboard-mode .item-list { color: #39465e; font-size: 13.5px; line-height: 1.72; }
+  .dashboard-mode .section-card.card-green {
+    padding: 25px 28px; border: 1px solid #ccefe2;
+    background: linear-gradient(120deg,#effcf6 0%,#fff 72%);
+  }
+  .dashboard-mode .section-card.card-green h3 { color: #087b58; }
+  .dashboard-mode #resSintesi { font-size: 15px !important; line-height: 1.75 !important; color: #1d3b34; }
+  .dashboard-mode .section-card.card-red { border-left: 4px solid #ef6262; background: linear-gradient(145deg,#fff8f7,#fff 70%); }
+  .dashboard-mode .section-card.card-blue { border-left: 4px solid #6978e8; background: linear-gradient(145deg,#f7f8ff,#fff 72%); }
+  .dashboard-mode .section-card.card-yellow { border-left: 4px solid #e8ad35; background: linear-gradient(145deg,#fffbef,#fff 72%); }
+  .dashboard-mode .section-card.card-dark { border: 1px solid #dce3f0; background: linear-gradient(145deg,#f4f7fc,#fff 75%); }
+  .dashboard-mode .item-list { padding-left: 20px; }
+  .dashboard-mode .item-list li { margin: 0 0 11px; padding-left: 3px; }
+  .dashboard-mode .tag { padding: 4px 8px; border-radius: 7px; letter-spacing: .04em; }
+  .dashboard-mode .tag-alta { background: #ffe4e4; color: #a51f2b; }
+  .dashboard-mode .tag-media { background: #fff0c7; color: #8a5700; }
+  .dashboard-mode .tag-ok { background: #d8f6e8; color: #086344; }
+  .dashboard-mode .pec-box { max-height: 340px; padding: 18px; border-color: #dfe5f0; border-radius: 14px; background: #fff; font-size: 13.5px; line-height: 1.7; }
+  .dashboard-mode #resPecOggetto { color: #303e78 !important; font-size: 13px !important; }
+  .dashboard-mode .chat-log { min-height: 100px; max-height: 300px; padding: 12px; border: 1px solid #e5eaf3; border-radius: 14px; background: #fff; }
+  .dashboard-mode .chat-msg { padding: 10px 13px; border-radius: 13px; font-size: 13px; line-height: 1.55; }
+  .dashboard-mode .chat-row { gap: 9px; }
+  .dashboard-mode .chat-row input { min-height: 44px; border-radius: 12px; border-color: #d7deeb; }
+  .dashboard-mode .chat-row button { min-width: 82px; border-radius: 12px; background: #3949ab; }
+  .dashboard-mode .chip { padding: 7px 11px; border-radius: 20px; background: #eef1ff; }
+  .dashboard-mode .btn-small { min-height: 38px; border-radius: 11px; }
+  .dashboard-mode #gdprGallery { display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 12px; }
+  .dashboard-mode canvas { margin-top: 4px; border-radius: 12px; border-color: #dce3ee; }
+  .dashboard-mode #icsButtons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  @media (max-width: 700px) {
+    .container.dashboard-mode { width: 100%; padding: 12px; border-radius: 20px; }
+    .dashboard-mode .dash-view { grid-template-columns: minmax(0,1fr); gap: 12px; }
+    .dashboard-mode .dash-header { min-height: 96px; padding: 22px 16px 16px; border-radius: 17px; }
+    .dashboard-mode .dash-header::before { left: 17px; top: 13px; font-size: 8px; }
+    .dashboard-mode .dash-header h2 { margin-top: 13px !important; font-size: 21px !important; }
+    .dashboard-mode .dash-header .icon-btn { min-height: 34px; padding: 0 9px; font-size: 12px; }
+    .dashboard-mode .section-card { padding: 17px; border-radius: 17px; }
+    .dashboard-mode .section-card.card-green { padding: 19px; }
+    .dashboard-mode #resSintesi { font-size: 14px !important; }
+    .dashboard-mode .section-card.card-green,
+    .dashboard-mode .section-card.card-dark,
+    .dashboard-mode .section-card:has(#resPecTesto),
+    .dashboard-mode .section-card:has(#chatLog) { grid-column: 1; }
+    .dashboard-mode .btn-small { width: 100%; }
+  }
+  @media (min-width: 701px) and (max-width: 980px) {
+    .container.dashboard-mode { padding: 20px; }
+    .dashboard-mode .dash-view { gap: 13px; }
+    .dashboard-mode .section-card { padding: 18px; }
+  }
+
+
+  
+/* V22 FIX: la verifica giuridica occupa tutta la larghezza della griglia dashboard */
+.dashboard-mode .legal-research-card{
+  grid-column:1 / -1 !important;
+  grid-row:auto;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  justify-self:stretch;
+  box-sizing:border-box;
+  overflow-wrap:anywhere;
+}
+.dashboard-mode .legal-research-card *,
+.dashboard-mode .legal-research-card .legal-research-result{
+  min-width:0;
+  max-width:100%;
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
+.dashboard-mode .legal-research-card .legal-research-btn{
+  display:block;
+  width:100%;
+  white-space:normal;
+}
+@media(max-width:700px){
+  .dashboard-mode .legal-research-card{
+    grid-column:1 / -1 !important;
+    padding:15px;
+  }
+}
+
+.legal-research-card{margin-top:12px;border:1px solid #c7d2fe;border-radius:16px;padding:14px;background:linear-gradient(145deg,#f7f8ff,#fff)}
+  .legal-research-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .legal-research-kicker{font-size:10px;font-weight:900;letter-spacing:.08em;color:#4338ca}
+  .legal-research-title{font-size:16px;font-weight:900;color:#20264a;margin:3px 0 7px}
+  .legal-research-copy{font-size:12px;line-height:1.5;color:#4b5563;margin:0 0 10px}
+  .legal-research-status{display:inline-flex;align-items:center;border-radius:999px;padding:5px 9px;font-size:10px;font-weight:900;background:#e0e7ff;color:#3730a3}
+  .legal-research-status.warning{background:#fff7ed;color:#9a3412}
+  .legal-research-status.danger{background:#fee2e2;color:#991b1b}
+  .legal-research-status.success{background:#dcfce7;color:#166534}
+  .legal-research-result{font-size:12px;line-height:1.55;color:#1f2937;white-space:pre-wrap;margin:10px 0}
+  .legal-research-sources{margin:8px 0 0;padding-left:18px;font-size:11px;line-height:1.5}
+  .legal-research-sources a{color:#3730a3;overflow-wrap:anywhere}
+  .legal-research-note{font-size:10px;line-height:1.45;color:#64748b;margin-top:10px}
+  .legal-research-btn{width:100%;margin-top:8px;background:#272b59;color:#fff;border:0;border-radius:11px;padding:12px;font-weight:900;font-size:12px;cursor:pointer}
+  .legal-research-btn:disabled{opacity:.55;cursor:wait}
+
 </style>
+
+<style id="radar-v17-modern">
+:root{--ink:#17233b;--muted:#66748b;--line:#e4eaf3;--blue:#315eea;--blue2:#2448c7;--mint:#0c9b78;--surface:#fff;--soft:#f5f7fc;--shadow:0 16px 42px rgba(27,45,82,.09)}
+html{scroll-behavior:smooth;scroll-padding-top:22px}
+body{background:#f3f6fb;color:var(--ink);padding:clamp(10px,2.4vw,28px);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.container{max-width:560px;border:1px solid #e8edf5;border-radius:26px;padding:clamp(16px,3vw,28px);background:rgba(255,255,255,.97);box-shadow:var(--shadow)}
+.container.dashboard-mode{max-width:1180px;padding:clamp(18px,3vw,34px);border-radius:28px}
+.top-bar{margin-bottom:22px}
+.badge-version{background:#edf2ff;color:#294fc8;letter-spacing:.04em;border:1px solid #dce5ff}
+.icon-btn{height:40px;border:1px solid var(--line);background:#fff;border-radius:13px;color:var(--ink);transition:.18s}
+.icon-btn:hover,.dash-quicknav button:hover{border-color:#b9c9f8;background:#f5f7ff}
+.home-view{ text-align:left}
+.home-view .icon-box{margin:8px 0 16px;width:62px;height:62px;border-radius:19px;background:linear-gradient(145deg,#2448c7,#5684ff);box-shadow:0 12px 24px rgba(49,94,234,.22)}
+.home-view h1{font-size:clamp(26px,5vw,34px);letter-spacing:-.04em}
+.subtitle{max-width:620px;font-size:14px;color:var(--muted);margin-bottom:22px}
+.queue-box{background:linear-gradient(145deg,#effbf7,#f8fffc);border:1px solid #bdebdc;border-radius:20px;padding:18px;box-shadow:0 8px 24px rgba(12,155,120,.07)}
+.queue-title{font-size:14px;color:#08765d}
+.thumbs-grid{gap:10px}
+.thumb-item{width:74px;height:92px;border-radius:11px;border:1px solid #a9dfd0;box-shadow:0 3px 10px rgba(14,80,65,.08)}
+.thumb-del{width:21px;height:21px;line-height:21px}
+.picker-card{border-radius:19px;padding:18px;border:1px solid var(--line);background:#fff;box-shadow:0 5px 18px rgba(27,45,82,.04)}
+.picker-cam{background:linear-gradient(145deg,#fff5f5,#fff);border-color:#f5cbd0}
+.picker-doc,.gallery-picker{background:linear-gradient(145deg,#f3f6ff,#fff);border-color:#d6e0ff}
+.picker-label{font-size:14px;letter-spacing:.01em}
+.picker-help{font-size:13px;color:var(--muted)}
+.btn{min-height:48px;border-radius:14px;transition:transform .16s,box-shadow .16s,filter .16s}
+.btn:hover{filter:brightness(.98);box-shadow:0 8px 18px rgba(32,54,100,.12)}
+.btn:focus-visible,.icon-btn:focus-visible,.dash-quicknav button:focus-visible{outline:3px solid rgba(49,94,234,.28);outline-offset:2px}
+.btn-analyze{background:linear-gradient(135deg,#0da985,#087c68);box-shadow:0 9px 22px rgba(12,155,120,.2)}
+.btn-secondary{background:#edf2ff;color:#294fc8;border:1px solid #d6e0ff}
+.status-bar{background:#f5f7fb;border:1px solid var(--line);padding:11px 13px;color:#53627a;border-radius:12px}
+.api-box{background:#f7f9fd;border:1px solid var(--line);border-radius:18px;padding:18px}
+.api-box input,.chat-row input{min-height:44px;border:1px solid #d7dfeb;border-radius:12px}
+.dash-view{gap:16px}
+.dashboard-mode .dash-view{grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.dashboard-mode .dash-header{grid-column:1/-1;position:sticky;top:0;z-index:5;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:10px 0 16px;margin:0}
+.dashboard-mode .dash-header h2{font-size:clamp(23px,3vw,30px)!important;font-weight:850;letter-spacing:-.045em;color:#14213a}
+.dashboard-mode .section-card{padding:22px;border:1px solid var(--line);border-radius:20px;box-shadow:0 7px 24px rgba(27,45,82,.045);scroll-margin-top:92px;min-width:0}
+.dashboard-mode .section-card h3{font-size:16px;letter-spacing:-.015em;color:#1c2a43;margin-bottom:14px}
+.dashboard-mode .section-card p,.dashboard-mode .item-list{font-size:14px;line-height:1.72;color:#42516a}
+.dashboard-mode #sec-summary{grid-column:1/-1;background:linear-gradient(120deg,#eefbf6,#fbfffd);border-color:#cceee2;border-left:4px solid #0da985}
+.dashboard-mode #sec-risks{grid-column:span 6;background:linear-gradient(145deg,#fff5f5,#fff 72%);border-left:4px solid #e65361}
+.dashboard-mode #sec-laws{grid-column:span 6;background:linear-gradient(145deg,#f3f6ff,#fff 72%);border-left:4px solid #4d70e8}
+.dashboard-mode #sec-dates{grid-column:span 6;background:linear-gradient(145deg,#fffaf0,#fff 72%);border-left:4px solid #e4a12d}
+.dashboard-mode #sec-gdpr{grid-column:span 6;background:linear-gradient(145deg,#f5f7fb,#fff 72%);border-left:4px solid #64748b}
+.dashboard-mode #sec-pec,.dashboard-mode #sec-chat{grid-column:1/-1}
+.dashboard-mode #sec-pec{border-left:4px solid #4d70e8}
+.dashboard-mode #sec-chat{border-left:4px solid #0da985}
+.dashboard-mode .pec-box{max-height:320px;padding:16px;border:1px solid #e2e8f0;border-radius:14px;background:#f8fafd;font-size:14px;line-height:1.7}
+.dashboard-mode .chat-log{max-height:340px;padding:10px;background:#f7f9fc;border:1px solid var(--line);border-radius:14px}
+.dashboard-mode .chat-msg{font-size:13px;padding:11px 13px;border-radius:14px}
+.dashboard-mode .chat-row{gap:10px}
+.dashboard-mode .chat-row input{padding:12px;font-size:14px}
+.dashboard-mode .chat-row button{min-width:82px;border-radius:12px;background:var(--blue)}
+.dashboard-mode .quick-chips{gap:8px}
+.dashboard-mode .chip{padding:8px 12px;border-radius:999px;background:#f0f4ff;border-color:#dce5ff}
+.dashboard-mode .tag{font-size:10px;padding:4px 8px;border-radius:999px}
+.radar-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;grid-column:1/-1}
+.overview-item{padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:#fff;display:flex;align-items:baseline;gap:9px;box-shadow:0 4px 14px rgba(27,45,82,.035)}
+.overview-number{font-size:25px;font-weight:850;letter-spacing:-.04em;color:#2448c7;font-variant-numeric:tabular-nums}
+.overview-label{font-size:12px;font-weight:700;color:var(--muted)}
+.dash-quicknav{grid-column:1/-1;display:flex;gap:8px;overflow-x:auto;padding:2px 0 7px;scrollbar-width:thin}
+.dash-quicknav button{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:#40506a;padding:9px 13px;border-radius:999px;font-size:12px;font-weight:750;cursor:pointer;transition:.18s}
+.dash-quicknav button.active{background:#eaf0ff;border-color:#b9c9f8;color:#2448c7}
+#gdprGallery canvas{max-width:100%;height:auto;border-radius:12px;border:1px solid #dfe6ef;box-shadow:0 5px 16px rgba(20,35,60,.06)}
+.archive-view .dash-header{padding-bottom:14px}
+.archive-item{border-radius:16px;padding:15px;border-color:var(--line);box-shadow:0 4px 14px rgba(27,45,82,.04)}
+@media(max-width:760px){
+ body{padding:8px}
+ .container.dashboard-mode{max-width:100%;padding:14px;border-radius:20px}
+ .dashboard-mode .dash-view{grid-template-columns:1fr;gap:12px}
+ .dashboard-mode .dash-header,.dashboard-mode #sec-summary,.dashboard-mode #sec-risks,.dashboard-mode #sec-laws,.dashboard-mode #sec-dates,.dashboard-mode #sec-gdpr,.dashboard-mode #sec-pec,.dashboard-mode #sec-chat{grid-column:1}
+ .dashboard-mode .section-card{padding:17px;border-radius:17px}
+ .dashboard-mode .dash-header h2{font-size:22px!important}
+ .radar-overview{gap:7px}
+ .overview-item{padding:11px 9px;display:flex;flex-direction:column;gap:2px}
+ .overview-number{font-size:22px}
+ .overview-label{font-size:10px}
+ .dash-quicknav{margin:0 -2px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+
+
+<style id="radar-v18-impact-home">
+.home-view{ text-align:left }
+.radar-hero{position:relative;overflow:hidden;padding:clamp(23px,5vw,38px);margin:4px 0 19px;border-radius:26px;color:#fff;background:radial-gradient(circle at 88% 8%,rgba(75,117,255,.55),transparent 34%),linear-gradient(135deg,#101b36 0%,#172b58 55%,#263e79 100%);box-shadow:0 18px 42px rgba(20,39,82,.2)}
+.radar-hero:after{content:"";position:absolute;width:220px;height:220px;right:-95px;bottom:-130px;border:1px solid rgba(255,255,255,.13);border-radius:50%;box-shadow:0 0 0 22px rgba(255,255,255,.035),0 0 0 48px rgba(255,255,255,.025)}
+.hero-topline{display:flex;align-items:center;gap:8px;color:#b9cbff;font-size:9px;font-weight:850;letter-spacing:.16em}
+.hero-pulse{width:7px;height:7px;border-radius:50%;background:#56e0b5;box-shadow:0 0 0 5px rgba(86,224,181,.13)}
+.hero-brand{display:flex;align-items:center;gap:9px;margin:21px 0 16px;font-size:15px;font-weight:900;letter-spacing:.08em}.hero-brand-light{font-weight:550;color:#b8c8ed}
+.hero-shield{display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(255,255,255,.25);border-radius:11px;background:rgba(255,255,255,.1);font-size:25px}
+.radar-hero h1{margin:0;color:#fff;font-size:clamp(37px,8vw,57px);line-height:.98;font-weight:950;letter-spacing:-.065em}.radar-hero h1 span{color:#8eafff}
+.hero-copy{position:relative;z-index:1;max-width:570px;margin:17px 0 18px;color:#e0e8fa;font-size:14px;line-height:1.65}
+.hero-promise{display:flex;flex-wrap:wrap;gap:8px 13px;color:#f4f7ff;font-size:10px;font-weight:750}.hero-promise span{color:#65e0b8;margin-right:-9px}
+.hero-bottomline{position:relative;z-index:1;margin-top:22px;padding-top:13px;border-top:1px solid rgba(255,255,255,.16);color:#aebfe5;font-size:9px;font-weight:850;letter-spacing:.15em}
+.document-examples{margin:0 0 21px}.examples-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 2px 10px}.examples-heading span,.capture-heading strong{font-size:10px;font-weight:900;letter-spacing:.11em;color:#52617a}.examples-heading small{font-size:10px;color:#8b97aa}
+.example-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.example-card{display:flex;align-items:center;gap:10px;min-width:0;padding:12px 10px;border:1px solid #e6ebf3;border-radius:15px;background:linear-gradient(145deg,#fff,#f8faff);box-shadow:0 4px 13px rgba(27,45,82,.035)}
+.example-icon{flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:#eef3ff;font-size:18px}.example-card strong{display:block;color:#1b2942;font-size:12px;font-weight:850}.example-card small{display:block;margin-top:3px;color:#738097;font-size:10px;line-height:1.35}
+.examples-foot{margin:9px 2px 0;color:#8490a3;font-size:10px;line-height:1.45}
+.capture-heading{display:flex;align-items:center;gap:11px;margin:0 2px 11px}.capture-number{display:grid;place-items:center;width:31px;height:31px;border-radius:10px;background:#eaf0ff;color:#315eea;font-size:12px;font-weight:900}.capture-heading strong{display:block;color:#253550}.capture-heading small{display:block;margin-top:3px;color:#7a879b;font-size:11px}
+.picker-card.gallery-picker{padding:18px;border-radius:20px}.picker-card .picker-label{font-size:14px;font-weight:900}.camera-select{min-height:54px;font-size:14px;letter-spacing:.025em;box-shadow:0 8px 20px rgba(225,29,72,.17)}.gallery-select{min-height:49px;font-size:12px;letter-spacing:.02em}
+.radar-disclaimer{margin:12px 3px 0;color:#8b95a6;font-size:9px;line-height:1.5;text-align:center}
+@media(max-width:390px){.radar-hero{padding:22px 19px}.hero-promise{gap:7px 10px}.example-card{padding:10px 8px;gap:8px}.example-card small{font-size:9px}.example-icon{width:30px;height:30px;flex-basis:30px}}
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 </head>
 <body>
-
-<header>
-  <div class="brand">🛡 RADAR-TRAPPOLA <span class="badge">V24 · SOLO LEGALE</span></div>
-  <div class="header-actions">
-    <button class="icon-btn" onclick="openArchive()">📂 Archivio (<span id="archCount">0</span>)</button>
-    <button class="icon-btn" onclick="toggleApiBox()">⚙</button>
-  </div>
-</header>
-
-<div id="apiBox" class="card api-box">
-  <div style="font-weight:700; font-size:0.9rem;">🔑 Chiave API Google Gemini (salvata solo sul tuo dispositivo)</div>
-  <div style="font-size:0.8rem; color:var(--muted); margin-top:3px;">Usa esclusivamente l'analisi diretta del documento (nessuna ricerca web a pagamento attivata).</div>
-  <div class="api-row">
-    <input type="password" id="apiKeyInput" placeholder="Incolla qui la tua chiave AIzaSy...">
-    <button class="btn btn-success btn-sm" onclick="saveApiKey()">Salva</button>
-  </div>
-</div>
-
-<!-- HOME VIEW -->
-<div id="homeView" class="view active">
-  <div class="card">
-    <div class="hero-tag">⌁ ANALISI TECNICO-GIURIDICA DOCUMENTALE</div>
-    <h1>NON FIRMARE AL BUIO.</h1>
-    <p class="subtitle">Fotografa o carica un documento. RADAR lo esamina con rigorosa ottica legale italiana: evidenzia clausole vessatorie, vizi formali, penali, decadenze e oscura i dati personali.</p>
-    <div class="pills">
-      <span class="pill">✓ Rigore Legale Italiano</span>
-      <span class="pill">✓ Zero Funzioni a Pagamento</span>
-      <span class="pill">✓ Oscuramento GDPR + PDF</span>
+<div class="container">
+  <div class="top-bar">
+    <span class="badge-version">🛡️ RADAR-TRAPPOLA · ANALISI DOCUMENTI + VERIFICA GIURIDICA · PDF · V23</span>
+    <div class="top-actions">
+      <button class="icon-btn" onclick="openArchive()">📂 Archivio (<span id="archCount">0</span>)</button>
+      <button class="icon-btn" onclick="toggleApiBox()">⚙️</button>
     </div>
   </div>
 
-  <div class="card">
-    <div class="queue-header">
-      <strong style="font-size:0.95rem;">📋 Pagine acquisite: <span id="pageCount">0</span></strong>
-      <button class="btn-dark" onclick="clearQueue()" id="clearBtn" style="display:none;">🗑 Svuota tutto</button>
-    </div>
-
-    <div id="thumbsContainer" class="thumbs"></div>
-    <div id="emptyHint" style="text-align:center; color:var(--muted); font-size:0.85rem; padding:12px 0;">
-      Nessuna pagina ancora inserita. Scatta una foto o allega immagini / PDF.
-    </div>
-
-    <button id="analyzeBtn" class="btn btn-success" onclick="startAnalysis()" style="margin-bottom:10px;" disabled>
-      ⚖ ANALIZZA DOCUMENTO (<span id="analyzeCount">0</span>)
-    </button>
-
-    <div class="upload-grid">
-      <button class="btn btn-primary" onclick="triggerInput('camInput')">📸 SCATTA FOTO</button>
-      <button class="btn btn-secondary" onclick="triggerInput('fileInput')">＋ ALLEGA FOTO / PDF</button>
-    </div>
-
-    <div id="inputHolder" style="position:fixed; left:-9999px; top:-9999px;">
-      <input type="file" id="camInput" accept="image/*" capture="environment" onchange="handleFiles(this)">
-      <input type="file" id="fileInput" accept="image/*,.pdf,application/pdf" multiple onchange="handleFiles(this)">
-    </div>
-
-    <div id="statusBar" class="status-bar">Pronto. Fotografa una pagina alla volta oppure carica immagini / PDF multipagina.</div>
+  <div class="api-box" id="apiBox">
+    <label for="apiKeyInput">Chiave API di Google Gemini (salvata solo su questo telefono):</label>
+    <input type="password" id="apiKeyInput" placeholder="AIzaSy...">
+    <button class="btn btn-dark btn-small" onclick="saveApiKey()">Salva la chiave</button>
   </div>
 
-  <div class="card">
-    <div style="font-size:0.82rem; font-weight:800; color:#38bdf8; text-transform:uppercase; letter-spacing:0.6px;">Ambiti di verifica legale</div>
-    <div class="grid-types">
-      <div class="type-item"><div>📝</div><div><strong>Contratti & Utenze</strong><span>Vessatorietà ex art. 1341 c.c., recesso, tacito rinnovo</span></div></div>
-      <div class="type-item"><div>🚗</div><div><strong>Multe & Verbali</strong><span>Termini notifica art. 201 CdS, vizi di motivazione</span></div></div>
-      <div class="type-item"><div>💶</div><div><strong>Finanziamenti</strong><span>TAEG, costi occulti, estinzione anticipata TUB</span></div></div>
-      <div class="type-item"><div>🏠</div><div><strong>Locazioni & Diffide</strong><span>L. 431/98, depositi, messa in mora e decadenze</span></div></div>
-    </div>
-  </div>
-</div>
+  <!-- HOME VIEW -->
+  <div class="home-view" id="homeView">
+    <section class="radar-hero" aria-labelledby="radarHeroTitle">
+      <div class="hero-topline"><span class="hero-pulse"></span> IL TUO DOCUMENTO, SOTTO CONTROLLO</div>
+      <div class="hero-brand"><span class="hero-shield">⌁</span><span>RADAR<span class="hero-brand-light">-TRAPPOLA</span></span></div>
+      <h1 id="radarHeroTitle">NON FIRMARE<br><span>AL BUIO.</span></h1>
+      <p class="hero-copy">Fotografa un documento. RADAR ti aiuta a capire cosa contiene, mette in evidenza i punti critici e ti segnala cosa verificare prima di firmare o pagare.</p>
+      <div class="hero-promise"><span>✓</span> Linguaggio semplice <span>✓</span> Rischi e clausole <span>✓</span> Scadenze da non perdere</div>
+      <div class="hero-bottomline">UNA FOTO. PIÙ CHIAREZZA. MENO SORPRESE.</div>
+    </section>
 
-<!-- LOADER VIEW -->
-<div id="loaderView" class="view">
-  <div class="card loader active">
+    <section class="document-examples" aria-label="Documenti che puoi analizzare">
+      <div class="examples-heading"><span>COSA PUOI CONTROLLARE</span><small>Non solo contratti</small></div>
+      <div class="example-grid">
+        <article class="example-card"><span class="example-icon">🚗</span><div><strong>Una multa</strong><small>Importi, termini e possibili anomalie</small></div></article>
+        <article class="example-card"><span class="example-icon">📝</span><div><strong>Un contratto</strong><small>Clausole, penali e rinnovi</small></div></article>
+        <article class="example-card"><span class="example-icon">💡</span><div><strong>Una bolletta</strong><small>Costi, voci e condizioni</small></div></article>
+        <article class="example-card"><span class="example-icon">💶</span><div><strong>Un finanziamento</strong><small>Rate, interessi e spese</small></div></article>
+        <article class="example-card"><span class="example-icon">🛡️</span><div><strong>Una polizza</strong><small>Esclusioni e franchigie</small></div></article>
+        <article class="example-card"><span class="example-icon">🏠</span><div><strong>Una comunicazione</strong><small>Richieste, obblighi e scadenze</small></div></article>
+      </div>
+      <p class="examples-foot">E anche lettere, preventivi, documenti condominiali e altre comunicazioni.</p>
+    </section>
+
+    <div class="capture-heading"><span class="capture-number">01</span><div><strong>PORTA IL DOCUMENTO A RADAR</strong><small>Scatta una foto oppure carica più pagine.</small></div></div>
+
+    <!-- RIQUADRO CODA PAGINE + BOTTONE ANALIZZA SEMPRE VISIBILE -->
+    <div class="queue-box">
+      <div class="queue-header">
+        <span class="queue-title" id="queueTitle">📋 Pagine acquisite: 0</span>
+        <button class="clear-btn" id="clearQueueBtn" style="display:none" onclick="clearQueue()">Svuota tutto</button>
+      </div>
+      <div class="thumbs-grid" id="thumbsGrid">
+        <span style="font-size:12px;color:#047857;">Nessuna foto ancora inserita. Seleziona le immagini dalla galleria.</span>
+      </div>
+      <button class="btn btn-analyze" onclick="startAnalysis()">
+        🔎 ANALIZZA IL DOCUMENTO (<span id="btnCount">0</span>)
+      </button>
+    </div>
+
+    <!-- ACQUISIZIONE: fotocamera posteriore del telefono oppure galleria -->
+    <div class="picker-card picker-cam gallery-picker">
+      <div class="picker-label">📷 INQUADRA E FOTOGRAFA</div>
+      <p class="picker-help">Scatta una pagina alla volta con la fotocamera posteriore. Dopo ogni scatto torni qui: premi di nuovo per fotografare la pagina successiva. Le foto si aggiungono alla stessa coda.</p>
+      <label class="btn camera-select" for="cameraInput">📸 SCATTA UNA FOTO</label>
+      <input type="file" id="cameraInput" accept="image/*" capture="environment" onchange="handleFiles(this)" aria-label="Scatta una foto con la fotocamera posteriore">
+      <label class="btn btn-secondary gallery-select" for="docInput">＋ SCEGLI FOTO O PDF</label>
+      <input type="file" id="docInput" accept="image/*,application/pdf,.pdf" multiple onchange="handleFiles(this)" aria-label="Seleziona più foto o documenti PDF">
+      <p class="picker-note">Puoi caricare anche PDF multipagina: RADAR convertirà ogni pagina in un’immagine, mantenendo l’ordine del documento. I PDF protetti da password devono essere sbloccati prima del caricamento.</p>
+      <div class="picker-note">Puoi alternare fotocamera, galleria e PDF multipagina; tutte le pagine vengono raccolte in ordine e puoi rimuoverle prima dell'analisi.</div>
+    </div>
+
+    <div class="status-bar" id="statusBar">Pronto. Fotografa, carica immagini oppure seleziona un PDF.</div>
+    <p class="radar-disclaimer">RADAR offre un supporto informativo e non sostituisce una consulenza professionale o la verifica presso le autorità competenti.</p>
+    <div class="error-msg" id="errorMsg"></div>
+  </div>
+
+  <!-- LOADER VIEW -->
+  <div class="loader-view" id="loaderView">
     <div class="spinner"></div>
-    <h3 id="loaderTitle">Esame giuridico in corso...</h3>
-    <p id="loaderSub" style="color:var(--muted); font-size:0.88rem; margin-top:6px;">Analisi delle clausole, verifica normativa italiana e mappatura dati personali GDPR.</p>
+    <h3 id="loaderTitle" style="margin:0 0 8px;">Analisi in corso...</h3>
+    <p id="loaderSub" style="font-size:13px;color:#6b7280;margin:0;">Lettura pagine, verifica clausole e oscuramento dei dati personali.</p>
   </div>
-</div>
 
-<!-- ARCHIVE VIEW -->
-<div id="archiveView" class="view">
-  <div class="card">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <h2>📂 Analisi salvate</h2>
-      <button class="btn-dark" onclick="showView('homeView')">← Indietro</button>
+  <!-- ARCHIVE VIEW -->
+  <div class="archive-view" id="archiveView">
+    <div class="dash-header">
+      <h2 style="margin:0;font-size:18px;">📂 Analisi salvate</h2>
+      <button class="icon-btn" onclick="showView('homeView')">← Inizio</button>
     </div>
     <div id="archiveList"></div>
   </div>
-</div>
 
-<!-- REPORT VIEW -->
-<div id="reportView" class="view">
-  <div class="card">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
-      <h2 style="font-size:1.15rem;">⚖ Parere Tecnico-Legale RADAR</h2>
-      <div style="display:flex; gap:6px;">
-        <button class="btn-dark" onclick="openArchive()">📂</button>
-        <button class="btn-dark" onclick="resetToHome()">🔄 Nuovo</button>
+  <!-- DASHBOARD VIEW -->
+  <div class="dash-view" id="dashView">
+    <div class="dash-header">
+      <h2 style="margin:0;font-size:18px;">Rapporto di analisi RADAR</h2>
+      <div style="display:flex;gap:6px;">
+        <button class="icon-btn" onclick="openArchive()">📂</button>
+        <button class="icon-btn" onclick="newScan()">🔄 Nuovo</button>
       </div>
     </div>
 
-    <div id="docTitleBadge" style="font-weight:800; color:#38bdf8; font-size:0.95rem; margin-bottom:8px;"></div>
+    <div class="radar-overview" aria-label="Riepilogo rapido del referto">
+      <div class="overview-item"><span class="overview-number" id="kpiRisks">—</span><span class="overview-label">Rischi</span></div>
+      <div class="overview-item"><span class="overview-number" id="kpiLaws">—</span><span class="overview-label">Verifiche</span></div>
+      <div class="overview-item"><span class="overview-number" id="kpiDates">—</span><span class="overview-label">Scadenze</span></div>
+    </div>
+    <nav class="dash-quicknav" aria-label="Vai alla sezione">
+      <button type="button" onclick="radarGoTo('sec-risks')">Rischi</button>
+      <button type="button" onclick="radarGoTo('sec-laws')">Norme</button>
+      <button type="button" onclick="radarGoTo('sec-dates')">Scadenze</button>
+      <button type="button" onclick="radarGoTo('sec-gdpr')">Dati personali</button>
+      <button type="button" onclick="radarGoTo('sec-pec')">Bozza PEC</button>
+      <button type="button" onclick="radarGoTo('sec-chat')">Assistente</button>
+    </nav>
 
-    <div class="kpi-row">
-      <div class="kpi"><div class="kpi-val" id="kpiRisks" style="color:var(--danger);">0</div><div class="kpi-lbl">Criticità</div></div>
-      <div class="kpi"><div class="kpi-val" id="kpiLaws" style="color:#818cf8;">0</div><div class="kpi-lbl">Norme</div></div>
-      <div class="kpi"><div class="kpi-val" id="kpiDeadlines" style="color:var(--warning);">0</div><div class="kpi-lbl">Scadenze</div></div>
+    <div class="section-card card-green" id="sec-summary">
+      <h3>🟢 Cos'è in parole semplici</h3>
+      <p id="resSintesi" style="font-size:13px;line-height:1.5;margin:0;"></p>
     </div>
 
-    <div class="stars-box">
-      <div style="font-size:0.75rem; font-weight:800; color:var(--muted); text-transform:uppercase;">Valutazione di Conformità Giuridica</div>
-      <div class="stars-score" id="starsDisplay">★★★★★</div>
-      <div id="starsSummary" style="font-size:0.85rem; color:#e2e8f0; margin:4px 0 8px;"></div>
-      <div id="starsBreakdown"></div>
+    <div class="section-card card-red" id="sec-risks">
+      <h3>🔴 Segnali di rischio</h3>
+      <ul class="item-list" id="resTrappole"></ul>
     </div>
-  </div>
 
-  <div class="card">
-    <div class="sec-title">📋 Inquadramento Giuridico dell'Atto</div>
-    <div id="summaryText" style="font-size:0.9rem; color:#e2e8f0; white-space:pre-line;"></div>
-  </div>
-
-  <div class="card">
-    <div class="sec-title">🔴 Criticità, Clausole Vessatorie e Profili di Rischio</div>
-    <div id="risksList"></div>
-  </div>
-
-  <div class="card">
-    <div class="sec-title">⚖ Normativa Italiana Applicabile e Giurisprudenza Consolidata</div>
-    <div id="lawsList"></div>
-  </div>
-
-  <div class="card">
-    <div class="sec-title">🟡 Termini Perentori, Scadenze e Decadenze</div>
-    <div id="deadlinesList"></div>
-  </div>
-
-  <div class="card">
-    <div class="sec-title">🕶 Oscuramento Dati Personali (Art. 5 GDPR)</div>
-    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">Dati identificativi oscurati automaticamente prima dell'eventuale inoltro a terzi.</p>
-    <button class="btn btn-success" onclick="downloadAllCensoredPDF()" style="margin-bottom:12px;">📄 Scarica Fascicolo Censurato (PDF Unico)</button>
-    <div id="gdprContainer" class="gdpr-grid"></div>
-  </div>
-
-  <div class="card">
-    <div class="sec-title">✉ Bozza Atto Stragiudiziale / Diffida / PEC</div>
-    <textarea id="pecTextarea" class="pec-box"></textarea>
-    <button class="btn btn-secondary" onclick="copyPec()">📋 Copia Testo PEC / Raccomandata</button>
-  </div>
-
-  <div class="card">
-    <div class="sec-title">💬 Consulente Legale Dedicato all'Atto</div>
-    <p style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Poni quesiti tecnici su articoli, eccezioni sollevabili o chiedi di riformulare la bozza PEC (argomenti estranei all'atto non sono ammessi).</p>
-    <div id="chatLog" class="chat-log"></div>
-    <div class="quick-chips">
-      <button class="chip" onclick="sendQuickChat('Analizza nel dettaglio la nullità o inefficacia delle clausole critiche rilevate.')">🔍 Approfondisci nullità</button>
-      <button class="chip" onclick="sendQuickChat('Riscrivi la bozza PEC con tono di formale diffida e messa in mora ex art. 1219 c.c.')">⚡ Tono diffida formale</button>
-      <button class="chip" onclick="sendQuickChat('Quali prove documentali devo allegare per tutelarmi in caso di contestazione?')">📑 Prove da allegare</button>
+    <div class="section-card card-blue" id="sec-laws">
+      <h3>⚖️ Verifica di Legge Italiana</h3>
+      <ul class="item-list" id="resLegge"></ul>
     </div>
-    <div class="chat-input-row">
-      <input type="text" id="chatInput" placeholder="Chiedi chiarimenti legali sull'atto o modifica la PEC..." onkeydown="if(event.key==='Enter') sendChat()">
-      <button class="btn btn-primary btn-sm" onclick="sendChat()">Invia</button>
-    </div>
-  </div>
 
-  <button class="btn btn-dark" style="width:100%; margin-bottom:24px;" onclick="resetToHome()">← Analizza un altro documento</button>
+    <section class="legal-research-card" id="legalResearchPanel" aria-labelledby="legalResearchTitle">
+      <div class="legal-research-head">
+        <span class="legal-research-kicker">CONTROLLO GIURIDICO SEPARATO</span>
+        <span class="legal-research-status warning" id="legalResearchBadge">DA AVVIARE</span>
+      </div>
+      <h3 class="legal-research-title" id="legalResearchTitle">⚖️ Verifica giuridica con fonti aggiornate</h3>
+      <p class="legal-research-copy">Questa funzione effettua una ricerca normativa dedicata sul caso emerso dal documento. Distingue le ipotesi dai fatti accertati e mostra le fonti effettivamente consultate.</p>
+      <div class="legal-research-result" id="legalResearchText">La verifica non è ancora stata avviata. Premi il pulsante per cercare le disposizioni applicabili e consultare le fonti.</div>
+      <ul class="legal-research-sources" id="legalResearchSources"></ul>
+      <button class="legal-research-btn" id="legalResearchButton" type="button" onclick="runLegalVerification()">⚖️ AVVIA VERIFICA GIURIDICA AGGIORNATA</button>
+      <p class="legal-research-note">La ricerca online usa la funzione Google Search di Gemini e può consumare quota o generare costi secondo il piano API. Una ricerca automatica non certifica la validità del documento e non sostituisce il parere di un professionista. Se non vengono trovate fonti ufficiali verificabili, RADAR lo dichiarerà.</p>
+    </section>
+
+    <div class="section-card card-yellow" id="sec-dates">
+      <h3>🟡 Scadenze e calendario</h3>
+      <ul class="item-list" id="resScadenze"></ul>
+      <div id="icsButtons"></div>
+    </div>
+
+    <div class="section-card card-dark" id="sec-gdpr">
+      <h3>🕶️ Oscuramento automatico dei dati personali</h3>
+      <p id="gdprInfo" style="font-size:12px;color:#4b5563;margin:0 0 8px;"></p>
+      <div id="gdprGallery"></div>
+      <button class="btn btn-green btn-small" id="btnPdfGdpr" style="display:none" onclick="downloadAllRedactedPDF()">
+        📄 Scarica Tutto il Fascicolo Censurato (PDF Unico)
+      </button>
+    </div>
+
+    <div class="section-card card-blue" id="sec-pec">
+      <h3>✉️ Bozza Contromossa / PEC</h3>
+      <div style="font-size:12px;font-weight:800;color:#4338ca;margin-bottom:6px;" id="resPecOggetto"></div>
+      <div class="pec-box" id="resPecTesto"></div>
+      <button class="btn btn-green btn-small" onclick="copyPec()">📋 Copia Testo PEC</button>
+    </div>
+
+    <!-- ASSISTENTE BLINDATO SOLO SUL DOCUMENTO -->
+    <div class="section-card card-blue" id="sec-chat">
+      <h3>💬 Assistente dedicato al documento</h3>
+      <p style="font-size:11.5px;color:#64748b;margin:0 0 8px;">Chiedi spiegazioni sugli articoli di questo atto o modifica la bozza PEC (argomenti estranei non sono ammessi).</p>
+      <div class="quick-chips">
+        <span class="chip" onclick="sendQuickChat('Spiegami meglio le clausole più rischiose')">🔍 Spiega rischi</span>
+        <span class="chip" onclick="sendQuickChat('Riscrivi la PEC con tono più formale e diffida legale')">⚡ Tono diffida</span>
+        <span class="chip" onclick="sendQuickChat('Chiedi solo modifica clausola senza disdire')">✏️ Chiedi modifica</span>
+      </div>
+      <div class="chat-log" id="chatLog"></div>
+      <div class="chat-row">
+        <input type="text" id="chatInput" placeholder="Scrivi domanda su questo documento..." onkeydown="if(event.key==='Enter') sendChat()">
+        <button onclick="sendChat()">Invia</button>
+      </div>
+    </div>
+
+    <button class="btn btn-secondary" style="margin-top:8px;" onclick="newScan()">← Analizza un altro documento</button>
+  </div>
 </div>
 
 <script>
-  if (window.pdfjsLib) {
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-  }
+const SYSTEM_PROMPT = `Sei RADAR-TRAPPOLA, assistente legale e privacy specializzato nel diritto italiano (Codice Civile, Codice del Consumo D.Lgs. 206/2005, Legge Locazioni 431/98, Codice della Strada, Legge 241/90, GDPR).
+Analizza tutte le pagine del documento fornite in ordine e restituisci esclusivamente JSON valido:
+- sintesi: riassunto chiaro in max 3 righe senza burocratese.
+- contesto_estratto: testo sintetico dettagliato di tutte le clausole, date, importi e articoli rilevanti trovati nel fascicolo (serve per rispondere alle domande successive).
+- trappole: array di {titolo, spiegazione, gravita ("alta" o "media")}.
+- verifica_legge: array di {norma, esito ("regolare", "anomalia" o "nulla"), dettaglio}.
+- scadenze: array di {azione, data_iso ("YYYY-MM-DD"), dettaglio}.
+- contromossa: {oggetto_pec, testo_bozza}.
+- pii_per_pagina: array con un elemento per ogni immagine caricata nell'esatto ordine, numerate da 1 a N, ciascuno contenente {pagina: numero progressivo da 1, boxes: [[ymin, xmin, ymax, xmax], ...]} con coordinate normalizzate 0-1000 dei dati personali (nomi, cognomi, CF, indirizzi, targhe, IBAN, telefoni, email, firme).`;
 
-  // Genera icona scudo integrata
-  (function generateIcon() {
-    try {
-      const c = document.createElement('canvas');
-      c.width = 192; c.height = 192;
-      const ctx = c.getContext('2d');
-      const g = ctx.createLinearGradient(0, 0, 192, 192);
-      g.addColorStop(0, '#f43f5e'); g.addColorStop(0.5, '#4f46e5'); g.addColorStop(1, '#10b981');
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.roundRect(0, 0, 192, 192, 42); ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.moveTo(96, 34); ctx.lineTo(148, 54); ctx.lineTo(148, 98);
-      ctx.quadraticCurveTo(148, 138, 96, 160);
-      ctx.quadraticCurveTo(44, 138, 44, 98);
-      ctx.lineTo(44, 54); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = '#10b981'; ctx.lineWidth = 14; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      ctx.beginPath(); ctx.moveTo(72, 98); ctx.lineTo(90, 116); ctx.lineTo(124, 78); ctx.stroke();
-      const url = c.toDataURL('image/png');
-      ['icon', 'apple-touch-icon'].forEach(rel => {
-        const l = document.createElement('link'); l.rel = rel; l.href = url; document.head.appendChild(l);
-      });
-    } catch(e) {}
-  })();
-
-  let pagesQueue = []; // { dataUrl, base64, mimeType, label }
-  let currentReport = null;
-  let censoredCanvases = [];
-
-  window.addEventListener('DOMContentLoaded', () => {
-    const savedKey = localStorage.getItem('radar_gemini_key') || '';
-    document.getElementById('apiKeyInput').value = savedKey;
-    if (!savedKey) document.getElementById('apiBox').classList.add('open');
-    updateArchiveBadge();
-  });
-
-  function toggleApiBox() {
-    document.getElementById('apiBox').classList.toggle('open');
-  }
-
-  function saveApiKey() {
-    const val = document.getElementById('apiKeyInput').value.trim();
-    if (!val) return alert('Inserisci una chiave API valida.');
-    localStorage.setItem('radar_gemini_key', val);
-    document.getElementById('apiBox').classList.remove('open');
-    setStatus('✓ Chiave API salvata correttamente sul dispositivo.', 'ok');
-  }
-
-  function setStatus(msg, type = '') {
-    const sb = document.getElementById('statusBar');
-    sb.textContent = msg;
-    sb.className = 'status-bar' + (type ? ' ' + type : '');
-  }
-
-  function showView(id) {
-    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
-    window.scrollTo(0, 0);
-  }
-
-  function triggerInput(id) {
-    const el = document.getElementById(id);
-    if (el) {
-      el.value = '';
-      el.click();
-    }
-  }
-
-  async function handleFiles(input) {
-    const files = Array.from(input.files || []);
-    if (!files.length) return;
-    setStatus(`⏳ Acquisizione di ${files.length} file in corso...`);
-
-    for (const file of files) {
-      try {
-        if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
-          await processPdfFile(file);
-        } else {
-          const imgObj = await processImageFile(file);
-          pagesQueue.push(imgObj);
-        }
-      } catch (err) {
-        console.error(err);
-        setStatus(`⚠ Errore lettura file ${file.name}: ${err.message}`, 'err');
+const RESPONSE_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    sintesi: { type: "STRING" },
+    contesto_estratto: { type: "STRING" },
+    trappole: { type: "ARRAY", items: { type: "OBJECT", properties: { titolo: { type: "STRING" }, spiegazione: { type: "STRING" }, gravita: { type: "STRING" } }, required: ["titolo", "spiegazione", "gravita"] } },
+    verifica_legge: { type: "ARRAY", items: { type: "OBJECT", properties: { norma: { type: "STRING" }, esito: { type: "STRING" }, dettaglio: { type: "STRING" } }, required: ["norma", "esito", "dettaglio"] } },
+    scadenze: { type: "ARRAY", items: { type: "OBJECT", properties: { azione: { type: "STRING" }, data_iso: { type: "STRING" }, dettaglio: { type: "STRING" } }, required: ["azione", "data_iso", "dettaglio"] } },
+    contromossa: { type: "OBJECT", properties: { oggetto_pec: { type: "STRING" }, testo_bozza: { type: "STRING" } }, required: ["oggetto_pec", "testo_bozza"] },
+    pii_per_pagina: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          pagina: { type: "INTEGER" },
+          boxes: { type: "ARRAY", items: { type: "ARRAY", items: { type: "INTEGER" } } }
+        },
+        required: ["pagina", "boxes"]
       }
     }
+  },
+  required: ["sintesi", "contesto_estratto", "trappole", "verifica_legge", "scadenze", "contromossa", "pii_per_pagina"]
+};
 
-    input.value = '';
-    renderQueue();
-    if (pagesQueue.length > 0) {
-      setStatus(`✓ Pronte ${pagesQueue.length} pagine. Puoi scattarne altre o avviare l'analisi.`, 'ok');
-    }
-  }
+let pagesQueue = []; // { name, mimeType, base64, previewUrl, isImage }
+let currentReport = null;
+let redactedCanvases = [];
 
-  function processImageFile(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const rawDataUrl = e.target.result;
-        const img = new Image();
-        img.onload = () => {
-          try {
-            const maxSide = 1600;
-            let w = img.width, h = img.height;
-            if (w > maxSide || h > maxSide) {
-              if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
-              else { w = Math.round(w * maxSide / h); h = maxSide; }
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = w; canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
-            const compressed = canvas.toDataURL('image/jpeg', 0.85);
-            resolve({
-              dataUrl: compressed,
-              base64: compressed.split(',')[1],
-              mimeType: 'image/jpeg',
-              label: file.name || 'Foto'
-            });
-          } catch (canvasErr) {
-            resolve({
-              dataUrl: rawDataUrl,
-              base64: rawDataUrl.split(',')[1],
-              mimeType: file.type || 'image/jpeg',
-              label: file.name || 'Foto'
-            });
-          }
-        };
-        img.onerror = () => {
-          resolve({
-            dataUrl: rawDataUrl,
-            base64: rawDataUrl.split(',')[1],
-            mimeType: file.type || 'image/jpeg',
-            label: file.name || 'Foto'
-          });
-        };
-        img.src = rawDataUrl;
-      };
-      reader.onerror = () => reject(new Error('Impossibile leggere il file immagine'));
-      reader.readAsDataURL(file);
+// Genera icona scudo integrata per evitare file esterni
+(function initLogo() {
+  try {
+    const c = document.createElement("canvas");
+    c.width = 192; c.height = 192;
+    const ctx = c.getContext("2d");
+    const g = ctx.createLinearGradient(0, 0, 192, 192);
+    g.addColorStop(0, "#ff4d6d"); g.addColorStop(0.55, "#6366f1"); g.addColorStop(1, "#10b981");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.roundRect(0, 0, 192, 192, 42); ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.moveTo(96, 34); ctx.lineTo(148, 56); ctx.lineTo(148, 98);
+    ctx.quadraticCurveTo(148, 138, 96, 160); ctx.quadraticCurveTo(44, 138, 44, 98); ctx.lineTo(44, 56); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#10b981"; ctx.lineWidth = 12; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.beginPath(); ctx.moveTo(74, 98); ctx.lineTo(90, 114); ctx.lineTo(120, 80); ctx.stroke();
+    const url = c.toDataURL("image/png");
+    ["icon", "apple-touch-icon"].forEach(rel => {
+      const l = document.createElement("link"); l.rel = rel; l.href = url; document.head.appendChild(l);
     });
+  } catch (e) {}
+})();
+
+window.onload = async () => {
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister())).catch(() => {});
   }
+  const k = localStorage.getItem("radar_gemini_key");
+  if (k) document.getElementById("apiKeyInput").value = k;
+  else document.getElementById("apiBox").style.display = "block";
+  updateArchiveBadge();
+  await radarRestoreQueue();
+};
 
-  async function processPdfFile(file) {
-    if (!window.pdfjsLib) throw new Error('Libreria PDF non caricata');
-    const arrayBuffer = await file.arrayBuffer();
-    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-    const total = Math.min(pdf.numPages, 20);
-    for (let i = 1; i <= total; i++) {
-      setStatus(`⏳ Conversione pagina PDF ${i} di ${total}...`);
-      const page = await pdf.getPage(i);
-      const viewport = page.getViewport({ scale: 1.8 });
-      const canvas = document.createElement('canvas');
-      canvas.width = viewport.width;
-      canvas.height = viewport.height;
-      const ctx = canvas.getContext('2d');
-      await page.render({ canvasContext: ctx, viewport }).promise;
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
-      pagesQueue.push({
-        dataUrl,
-        base64: dataUrl.split(',')[1],
-        mimeType: 'image/jpeg',
-        label: `${file.name} (Pag. ${i})`
-      });
-    }
-  }
-
-  function renderQueue() {
-    const count = pagesQueue.length;
-    document.getElementById('pageCount').textContent = count;
-    document.getElementById('analyzeCount').textContent = count;
-    document.getElementById('analyzeBtn').disabled = count === 0;
-    document.getElementById('clearBtn').style.display = count > 0 ? 'inline-flex' : 'none';
-    document.getElementById('emptyHint').style.display = count === 0 ? 'block' : 'none';
-
-    const container = document.getElementById('thumbsContainer');
-    container.innerHTML = '';
-    pagesQueue.forEach((p, idx) => {
-      const div = document.createElement('div');
-      div.className = 'thumb';
-      div.innerHTML = `
-        <img src="${p.dataUrl}" alt="Pag ${idx+1}">
-        <span class="thumb-num">Pag. ${idx+1}</span>
-        <button class="thumb-del" onclick="removePage(${idx})">✕</button>
-      `;
-      container.appendChild(div);
-    });
-  }
-
-  function removePage(idx) {
-    pagesQueue.splice(idx, 1);
-    renderQueue();
-    setStatus(pagesQueue.length ? `✓ Rimaste ${pagesQueue.length} pagine in coda.` : 'Coda svuotata.');
-  }
-
-  function clearQueue() {
-    pagesQueue = [];
-    renderQueue();
-    setStatus('Coda svuotata. Pronto per un nuovo documento.');
-  }
-
-  function resetToHome() {
-    clearQueue();
-    currentReport = null;
-    showView('homeView');
-  }
-
-  async function callGeminiDirect(apiKey, parts, isJson = true) {
-    // Modelli standard senza strumenti di grounding/Google Search (zero costi extra)
-    const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
-    let lastError = null;
-
-    for (const model of models) {
-      try {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const body = {
-          contents: [{ role: 'user', parts }],
-          generationConfig: {
-            temperature: 0.15
-          }
-        };
-        if (isJson) {
-          body.generationConfig.responseMimeType = 'application/json';
-        }
-
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body)
-        });
-
-        const data = await res.json();
-        if (!res.ok) {
-          lastError = data?.error?.message || `Errore HTTP ${res.status}`;
-          continue;
-        }
-        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!text) {
-          lastError = 'Risposta vuota dal modello';
-          continue;
-        }
-        return text;
-      } catch (e) {
-        lastError = e.message;
-      }
-    }
-    throw new Error(lastError || 'Impossibile contattare Gemini API');
-  }
-
-  async function startAnalysis() {
-    // Fallback lettura diretta dagli input nel DOM qualora onchange non avesse popolato pagesQueue
-    if (pagesQueue.length === 0) {
-      const domFiles = [
-        ...Array.from(document.getElementById('camInput').files || []),
-        ...Array.from(document.getElementById('fileInput').files || [])
-      ];
-      for (const f of domFiles) {
-        if (f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')) await processPdfFile(f);
-        else pagesQueue.push(await processImageFile(f));
-      }
-      renderQueue();
-    }
-
-    if (pagesQueue.length === 0) {
-      setStatus('⚠ Nessuna pagina acquisita. Carica prima almeno una foto o un PDF.', 'err');
-      return;
-    }
-
-    const apiKey = (localStorage.getItem('radar_gemini_key') || document.getElementById('apiKeyInput').value).trim();
-    if (!apiKey) {
-      document.getElementById('apiBox').classList.add('open');
-      setStatus('⚠ Inserisci la tua Chiave API Google Gemini prima di avviare l'analisi.', 'err');
-      return;
-    }
-
-    showView('loaderView');
-    document.getElementById('loaderTitle').textContent = `Esame giuridico su ${pagesQueue.length} ${pagesQueue.length === 1 ? 'pagina' : 'pagine'}...`;
-
-    const legalPrompt = `Agisci come un giurista ed esperto di diritto civile, amministrativo e dei consumatori italiano (avvocato cassazionista).
-Adotta un registro strettamente tecnico-giuridico, formale, rigoroso, distaccato e analitico: evita qualsiasi tono colloquiale, empatico, paternalistico o conversazionale. Non usare formule amichevoli né preamboli superflui.
-
-Esamina l'intero fascicolo composto da ${pagesQueue.length} pagine in ordine sequenziale, incrociando anche eventuali contraddizioni tra clausole di pagine differenti.
-Basati ESCLUSIVAMENTE sul testo del documento e sulla tua conoscenza consolidata dell'ordinamento giuridico italiano (Codice Civile, Codice del Consumo D.Lgs. 206/2005, Codice della Strada D.Lgs. 285/1992, L. 241/1990, L. 431/1998, TUB D.Lgs. 385/1993, Reg. UE 2016/679 GDPR). Non effettuare né simulare ricerche web esterne.
-
-Restituisci esclusivamente un oggetto JSON valido con questa esatta struttura:
-{
-  "titolo_atto": "Qualificazione giuridica sintetica dell'atto (es. Contratto di locazione ad uso abitativo / Verbale di accertamento violazione CdS)",
-  "valutazione_stelle": 3,
-  "giudizio_sintetico_stelle": "Giudizio tecnico sintetico sulla tenuta giuridica ed equilibrio sinallagmatico dell'atto (1-5 stelle)",
-  "dimensioni_valutazione": [
-    {"voce": "Equilibrio contrattuale / Legittimità", "voto": 3, "nota": "Motivazione tecnica concisa"},
-    {"voce": "Trasparenza e chiarezza clausole", "voto": 3, "nota": "Motivazione tecnica concisa"},
-    {"voce": "Tutela recesso e penali", "voto": 2, "nota": "Motivazione tecnica concisa"}
-  ],
-  "inquadramento_giuridico": "Esposizione tecnica, oggettiva e strutturata della natura dell'atto, delle parti coinvolte, delle obbligazioni principali e degli effetti giuridici prodotti.",
-  "criticita_legali": [
-    {
-      "titolo": "Qualificazione tecnica del vizio o della clausola (es. Clausola vessatoria priva di doppia sottoscrizione ex art. 1341, comma 2, c.c.)",
-      "spiegazione": "Analisi giuridica puntuale con indicazione della pagina/articolo e delle conseguenze (nullità parziale, inefficacia, annullabilità, squilibrio significativo)."
-    }
-  ],
-  "normativa_applicabile": [
-    {
-      "norma": "Riferimento normativo esatto (es. Art. 33 e 36 D.Lgs. 206/2005 - Codice del Consumo)",
-      "applicazione": "Spiegazione tecnica di come la norma incide sulle specifiche pattuizioni o sul provvedimento esaminato."
-    }
-  ],
-  "scadenze": [
-    {
-      "descrizione": "Adempimento o termine di decadenza/impugnazione",
-      "data_iso": "YYYY-MM-DD oppure null se non determinabile con certezza dal testo",
-      "termine_testuale": "Indicazione esatta del termine (es. 60 giorni dalla notifica ex art. 204-bis CdS)"
-    }
-  ],
-  "bozza_pec": "Testo formale completo di diffida, contestazione, esercizio del diritto di recesso o istanza in autotutela redatto in linguaggio forense/amministrativo italiano, completo di oggetto, riferimenti normativi, intimazione e formula di chiusura con riserva di ogni diritto.",
-  "riepilogo_contesto_chat": "Sintesi tecnica dettagliata di tutti i dati, importi, date, articoli e clausole del documento utile per rispondere a successivi quesiti giuridici sull'atto.",
-  "gdpr_boxes": [
-    {
-      "page_index": 0,
-      "boxes": [
-        {"ymin": 100, "xmin": 150, "ymax": 130, "xmax": 450, "tipo": "Nominativo / Codice Fiscale / Indirizzo / IBAN / Firma"}
-      ]
-    }
-  ]
+function toggleApiBox() {
+  const b = document.getElementById("apiBox");
+  b.style.display = b.style.display === "block" ? "none" : "block";
 }
 
-Nota per gdpr_boxes: indica per ciascuna pagina (page_index da 0 a ${pagesQueue.length - 1}) le coordinate normalizzate [0-1000] di tutti i dati personali identificativi (nomi, cognomi, codici fiscali, partite IVA, indirizzi fisici, targhe, IBAN, numeri di telefono, email, firme autografe) da oscurare ai sensi dell'art. 5 GDPR.`;
+function saveApiKey() {
+  const v = document.getElementById("apiKeyInput").value.trim();
+  if (!v) return showError("Inserisci una Gemini API Key valida.");
+  localStorage.setItem("radar_gemini_key", v);
+  document.getElementById("apiBox").style.display = "none";
+  hideError();
+  setStatus("✓ Chiave API salvata correttamente.");
+}
 
-    const parts = [{ text: legalPrompt }];
-    pagesQueue.forEach((p, i) => {
-      parts.push({ text: `--- PAGINA ${i + 1} ---` });
-      parts.push({ inlineData: { mimeType: p.mimeType, data: p.base64 } });
-    });
+function setStatus(msg) {
+  document.getElementById("statusBar").innerText = msg;
+}
 
-    try {
-      const rawJson = await callGeminiDirect(apiKey, parts, true);
-      const cleaned = rawJson.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
-      const parsed = JSON.parse(cleaned);
+function showError(msg) {
+  const el = document.getElementById("errorMsg");
+  el.innerText = msg;
+  el.style.display = "block";
+}
 
-      currentReport = {
-        id: Date.now(),
-        date: new Date().toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
-        data: parsed,
-        chatHistory: []
-      };
+function hideError() {
+  document.getElementById("errorMsg").style.display = "none";
+}
 
-      await renderReport(currentReport, pagesQueue);
-      saveToArchive(currentReport);
-      showView('reportView');
-    } catch (err) {
-      console.error(err);
-      showView('homeView');
-      setStatus(`❌ Errore durante l'analisi: ${err.message}`, 'err');
-    }
+const RADAR_DB_NAME = "radar_trappola_db";
+const RADAR_DB_VERSION = 1;
+let radarDbPromise = null;
+let radarPendingKeys = new Set();
+let radarPendingWaiters = [];
+
+async function radarWaitForPending() {
+  while (radarPendingKeys.size) {
+    await new Promise(resolve => radarPendingWaiters.push(resolve));
   }
+}
 
-  async function renderReport(reportObj, sourcePages = []) {
-    const d = reportObj.data;
-    document.getElementById('docTitleBadge').textContent = d.titolo_atto || 'Documento esaminato';
+function radarOpenDB() {
+  if (radarDbPromise) return radarDbPromise;
+  radarDbPromise = new Promise((resolve, reject) => {
+    const req = indexedDB.open(RADAR_DB_NAME, RADAR_DB_VERSION);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains("pages")) db.createObjectStore("pages", { keyPath: "key" });
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error || new Error("IndexedDB non disponibile"));
+  });
+  return radarDbPromise;
+}
 
-    const risks = Array.isArray(d.criticita_legali) ? d.criticita_legali : [];
-    const laws = Array.isArray(d.normativa_applicabile) ? d.normativa_applicabile : [];
-    const deadlines = Array.isArray(d.scadenze) ? d.scadenze : [];
+function radarPageKey(file) {
+  return [file.name || "documento", file.size, file.lastModified || 0, file.type || ""].join("|");
+}
 
-    document.getElementById('kpiRisks').textContent = risks.length;
-    document.getElementById('kpiLaws').textContent = laws.length;
-    document.getElementById('kpiDeadlines').textContent = deadlines.length;
+async function radarDbPut(page) {
+  const db = await radarOpenDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("pages", "readwrite");
+    const stored = { ...page };
+    // previewUrl contiene gli stessi byte del base64: la ricostruiamo al ripristino.
+    delete stored.previewUrl;
+    tx.objectStore("pages").put(stored);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error || new Error("Salvataggio pagina non riuscito"));
+  });
+}
 
-    const starsNum = Math.max(1, Math.min(5, Number(d.valutazione_stelle) || 3));
-    document.getElementById('starsDisplay').textContent = '★'.repeat(starsNum) + '☆'.repeat(5 - starsNum);
-    document.getElementById('starsSummary').textContent = d.giudizio_sintetico_stelle || '';
+async function radarDbGetAll() {
+  const db = await radarOpenDB();
+  return new Promise((resolve, reject) => {
+    const req = db.transaction("pages", "readonly").objectStore("pages").getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error || new Error("Lettura archivio pagine non riuscita"));
+  });
+}
 
-    const breakdownEl = document.getElementById('starsBreakdown');
-    breakdownEl.innerHTML = '';
-    (d.dimensioni_valutazione || []).forEach(dim => {
-      const v = Math.max(1, Math.min(5, Number(dim.voto) || 3));
-      const row = document.createElement('div');
-      row.className = 'star-dim';
-      row.innerHTML = `<span><strong>${escapeHtml(dim.voce)}</strong>: ${escapeHtml(dim.nota)}</span><span style="color:#fbbf24; white-space:nowrap;">${'★'.repeat(v)}${'☆'.repeat(5-v)}</span>`;
-      breakdownEl.appendChild(row);
-    });
+async function radarDbClear() {
+  const db = await radarOpenDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("pages", "readwrite");
+    tx.objectStore("pages").clear();
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error || new Error("Pulizia coda non riuscita"));
+  });
+}
 
-    document.getElementById('summaryText').textContent = d.inquadramento_giuridico || '';
+async function radarDbDelete(key) {
+  const db = await radarOpenDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("pages", "readwrite");
+    tx.objectStore("pages").delete(key);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error || new Error("Rimozione pagina non riuscita"));
+  });
+}
 
-    const risksEl = document.getElementById('risksList');
-    risksEl.innerHTML = risks.length ? '' : '<p style="color:var(--muted); font-size:0.86rem;">Nessuna criticità o clausola vessatoria rilevante individuata.</p>';
-    risks.forEach(r => {
-      const div = document.createElement('div');
-      div.className = 'risk-item';
-      div.innerHTML = `<strong>${escapeHtml(r.titolo)}</strong><p>${escapeHtml(r.spiegazione)}</p>`;
-      risksEl.appendChild(div);
-    });
-
-    const lawsEl = document.getElementById('lawsList');
-    lawsEl.innerHTML = laws.length ? '' : '<p style="color:var(--muted); font-size:0.86rem;">Nessun riferimento normativo specifico estratto.</p>';
-    laws.forEach(l => {
-      const div = document.createElement('div');
-      div.className = 'law-item';
-      div.innerHTML = `<strong>${escapeHtml(l.norma)}</strong><p>${escapeHtml(l.applicazione)}</p>`;
-      lawsEl.appendChild(div);
-    });
-
-    const deadEl = document.getElementById('deadlinesList');
-    deadEl.innerHTML = deadlines.length ? '' : '<p style="color:var(--muted); font-size:0.86rem;">Nessun termine perentorio o decadenza esplicita rilevata.</p>';
-    deadlines.forEach(dl => {
-      const div = document.createElement('div');
-      div.className = 'deadline-item';
-      const dateStr = dl.data_iso && dl.data_iso !== 'null' ? dl.data_iso : '';
-      div.innerHTML = `
-        <div>
-          <strong style="font-size:0.88rem; color:#fde68a; display:block;">${escapeHtml(dl.descrizione)}</strong>
-          <span style="font-size:0.8rem; color:#e2e8f0;">${escapeHtml(dl.termine_testuale || '')} ${dateStr ? '(' + escapeHtml(dateStr) + ')' : ''}</span>
-        </div>
-        ${dateStr ? `<button class="btn-dark" onclick="downloadIcs('${escapeHtml(dl.descrizione)}', '${dateStr}')">📅 .ICS</button>` : ''}
-      `;
-      deadEl.appendChild(div);
-    });
-
-    document.getElementById('pecTextarea').value = d.bozza_pec || '';
-
-    // Rendering GDPR Canvas
-    const gdprContainer = document.getElementById('gdprContainer');
-    gdprContainer.innerHTML = '';
-    censoredCanvases = [];
-
-    if (sourcePages.length > 0) {
-      const boxesByPage = {};
-      (d.gdpr_boxes || []).forEach(pb => {
-        boxesByPage[pb.page_index] = pb.boxes || [];
+async function radarRestoreQueue() {
+  try {
+    const saved = await radarDbGetAll();
+    if (saved.length) {
+      const existing = new Set(pagesQueue.map(p => p.key));
+      saved.filter(p => p.isImage).sort((a,b) => (a.addedAt || 0) - (b.addedAt || 0)).forEach(p => {
+        if (!existing.has(p.key)) {
+          if (p.isImage && !p.previewUrl) p.previewUrl = "data:" + p.mimeType + ";base64," + p.base64;
+          pagesQueue.push(p);
+        }
       });
-
-      for (let i = 0; i < sourcePages.length; i++) {
-        const canvas = await buildCensoredCanvas(sourcePages[i].dataUrl, boxesByPage[i] || []);
-        censoredCanvases.push(canvas);
-        const wrap = document.createElement('div');
-        wrap.className = 'gdpr-page';
-        const dlBtn = document.createElement('button');
-        dlBtn.className = 'btn-dark';
-        dlBtn.textContent = `⬇ Scarica Pagina ${i+1} Censurata (PNG)`;
-        dlBtn.onclick = () => {
-          const a = document.createElement('a');
-          a.href = canvas.toDataURL('image/png');
-          a.download = `radar-gdpr-pag-${i+1}.png`;
-          a.click();
-        };
-        wrap.appendChild(canvas);
-        wrap.appendChild(dlBtn);
-        gdprContainer.appendChild(wrap);
-      }
-    } else {
-      gdprContainer.innerHTML = '<p style="color:var(--muted); font-size:0.83rem;">Referto riaperto dall'archivio: le immagini originali non sono conservate in memoria per tutela della riservatezza.</p>';
     }
+    renderQueue();
+    if (pagesQueue.length) setStatus("✓ Recuperate " + pagesQueue.length + " pagine salvate sul dispositivo.");
+  } catch (e) {
+    showError("Archivio locale non disponibile: " + e.message + ". I file selezionati saranno letti direttamente prima dell'analisi.");
+  }
+}
 
-    renderChatLog();
+
+async function radarEnqueueFiles(fileList) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+  hideError();
+  setStatus("Acquisizione di " + files.length + " file...");
+  for (const f of files) {
+    const key = radarPageKey(f);
+    if (pagesQueue.some(p => p.sourceKey === key || p.key === key) || radarPendingKeys.has(key)) continue;
+    radarPendingKeys.add(key);
+    try {
+      const isPdf = (f.type || "").toLowerCase() === "application/pdf" || /\.pdf$/i.test(f.name || "");
+      const isImg = (f.type || "").startsWith("image/") || /\.(jpg|jpeg|png|webp|heic|heif)$/i.test(f.name || "");
+      if (isPdf) {
+        await radarEnqueuePdf(f, key);
+      } else if (isImg) {
+        const processed = await processImageSafe(f);
+        const page = {
+          key, sourceKey: key, name: f.name || ("Pagina_" + (pagesQueue.length + 1)),
+          mimeType: processed.mimeType, base64: processed.base64,
+          previewUrl: processed.previewUrl, isImage: true, addedAt: Date.now()
+        };
+        pagesQueue.push(page);
+        try { await radarDbPut(page); }
+        catch (dbError) { showError("Foto acquisita ma non salvata in modo persistente: " + dbError.message); }
+        renderQueue();
+      } else {
+        throw new Error("Formato non supportato. Seleziona immagini JPG, PNG, WEBP oppure un PDF.");
+      }
+    } catch (err) {
+      showError("Errore lettura " + (f.name || "file") + ": " + err.message);
+    } finally {
+      radarPendingKeys.delete(key);
+      if (!radarPendingKeys.size) radarPendingWaiters.splice(0).forEach(resolve => resolve());
+    }
+  }
+  setStatus("✓ Coda: " + pagesQueue.length + " pagine. Puoi aggiungerne altre o premere ANALIZZA.");
+}
+
+async function radarEnqueuePdf(file, sourceKey) {
+  if (!window.pdfjsLib) {
+    throw new Error("Lettore PDF non caricato. Controlla la connessione internet e ricarica RADAR.");
+  }
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+  const buffer = await file.arrayBuffer();
+  let pdf;
+  try {
+    pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(buffer) }).promise;
+  } catch (err) {
+    if (err && (err.name === "PasswordException" || /password/i.test(err.message || ""))) {
+      throw new Error("PDF protetto da password: rimuovi la protezione o sbloccalo prima di caricarlo.");
+    }
+    throw new Error("PDF non leggibile o danneggiato. Aprilo e salvalo nuovamente in formato PDF.");
   }
 
-  function buildCensoredCanvas(dataUrl, boxes) {
-    return new Promise((resolve) => {
+  const total = pdf.numPages;
+  const maxPages = 40;
+  if (!total) throw new Error("Il PDF non contiene pagine.");
+  if (total > maxPages) {
+    await pdf.destroy();
+    throw new Error("Il PDF contiene " + total + " pagine. Per questa versione il limite è 40 pagine per file: dividi il PDF e carica le parti separatamente.");
+  }
+
+  try {
+    for (let pageNumber = 1; pageNumber <= total; pageNumber++) {
+      setStatus("Conversione PDF: pagina " + pageNumber + " di " + total + "...");
+      const page = await pdf.getPage(pageNumber);
+      const baseViewport = page.getViewport({ scale: 1 });
+      const longest = Math.max(baseViewport.width, baseViewport.height);
+      const scale = Math.min(1.7, 1600 / longest);
+      const viewport = page.getViewport({ scale });
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.ceil(viewport.width));
+      canvas.height = Math.max(1, Math.ceil(viewport.height));
+      const context = canvas.getContext("2d", { alpha: false });
+      if (!context) throw new Error("Canvas non disponibile per la conversione del PDF.");
+      context.fillStyle = "#ffffff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      await page.render({ canvasContext: context, viewport }).promise;
+      const previewUrl = canvas.toDataURL("image/jpeg", 0.86);
+      if (!previewUrl || !previewUrl.startsWith("data:image/jpeg;base64,")) {
+        throw new Error("Conversione della pagina " + pageNumber + " non riuscita.");
+      }
+      const pageKey = sourceKey + "|pdfpage|" + pageNumber;
+      if (!pagesQueue.some(p => p.key === pageKey)) {
+        const item = {
+          key: pageKey, sourceKey, name: (file.name || "Documento.pdf") + " · pagina " + pageNumber,
+          mimeType: "image/jpeg", base64: previewUrl.split(",")[1],
+          previewUrl, isImage: true, addedAt: Date.now() + pageNumber
+        };
+        pagesQueue.push(item);
+        try { await radarDbPut(item); }
+        catch (dbError) { showError("Pagina PDF acquisita ma non salvata in modo persistente: " + dbError.message); }
+        renderQueue();
+      }
+      page.cleanup();
+      canvas.width = 1;
+      canvas.height = 1;
+    }
+  } finally {
+    await pdf.destroy();
+  }
+  setStatus("✓ PDF acquisito: " + total + " pagine convertite.");
+}
+async function handleFiles(input) {
+  await radarEnqueueFiles(input && input.files);
+  if (input) input.value = "";
+}
+
+function processImageSafe(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Impossibile leggere la foto."));
+    reader.onload = (e) => {
+      const dataUrl = e.target.result;
       const img = new Image();
+      img.onerror = () => reject(new Error("Foto non leggibile dal browser. Se è in formato HEIC/HEIF, converti o esporta la foto in JPG e riprova."));
       img.onload = () => {
-        const c = document.createElement('canvas');
-        c.width = img.width;
-        c.height = img.height;
-        const ctx = c.getContext('2d');
-        ctx.drawImage(img, 0, 0);
-        ctx.fillStyle = '#000000';
-        boxes.forEach(b => {
-          const pad = 6;
-          const x = Math.max(0, (b.xmin / 1000) * c.width - pad);
-          const y = Math.max(0, (b.ymin / 1000) * c.height - pad);
-          const w = Math.min(c.width - x, ((b.xmax - b.xmin) / 1000) * c.width + pad * 2);
-          const h = Math.min(c.height - y, ((b.ymax - b.ymin) / 1000) * c.height + pad * 2);
-          if (w > 0 && h > 0) ctx.fillRect(x, y, w, h);
-        });
-        resolve(c);
+        try {
+          if (!img.naturalWidth || !img.naturalHeight) throw new Error("Foto vuota o non valida.");
+          const maxDim = 1600;
+          let w = img.naturalWidth, h = img.naturalHeight;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) throw new Error("Canvas non disponibile.");
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressedUrl = canvas.toDataURL("image/jpeg", 0.85);
+          if (!compressedUrl || !compressedUrl.startsWith("data:image/jpeg;base64,")) throw new Error("Conversione della foto non riuscita.");
+          resolve({ mimeType: "image/jpeg", base64: compressedUrl.split(",")[1], previewUrl: compressedUrl });
+        } catch (err) { reject(err); }
       };
       img.src = dataUrl;
-    });
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+
+function renderQueue() {
+  const n = pagesQueue.length;
+  document.getElementById("queueTitle").innerText = `📋 Pagine acquisite: ${n}`;
+  document.getElementById("btnCount").innerText = n;
+  document.getElementById("clearQueueBtn").style.display = n > 0 ? "inline-block" : "none";
+  const grid = document.getElementById("thumbsGrid");
+  if (n === 0) {
+    grid.innerHTML = `<span style="font-size:12px;color:#047857;">Nessuna foto ancora inserita. Seleziona le immagini dalla galleria.</span>`;
+    return;
   }
 
-  function downloadAllCensoredPDF() {
-    if (!censoredCanvases.length) {
-      alert('Nessuna immagine censurata disponibile per questa sessione.');
-      return;
-    }
-    const { jsPDF } = window.jspdf;
-    const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
-    censoredCanvases.forEach((canvas, idx) => {
-      if (idx > 0) pdf.addPage();
-      const pageW = pdf.internal.pageSize.getWidth();
-      const pageH = pdf.internal.pageSize.getHeight();
-      const ratio = Math.min(pageW / canvas.width, pageH / canvas.height);
-      const w = canvas.width * ratio;
-      const h = canvas.height * ratio;
-      const x = (pageW - w) / 2;
-      const y = (pageH - h) / 2;
-      pdf.addImage(canvas.toDataURL('image/jpeg', 0.88), 'JPEG', x, y, w, h);
-    });
-    pdf.save('fascicolo-censurato-gdpr.pdf');
-  }
+  grid.innerHTML = pagesQueue.map((p, idx) => `
+    <div class="thumb-item">
+      <img src="${p.previewUrl}" alt="Anteprima pagina ${idx + 1}" loading="lazy">
+      <div class="thumb-badge">Pag. ${idx + 1}</div>
+      <button class="thumb-del" aria-label="Rimuovi pagina ${idx + 1}" title="Rimuovi pagina ${idx + 1}" onclick="removePage(${idx})">✕</button>
+    </div>
+  `).join("");
+}
 
-  function downloadIcs(title, isoDate) {
-    const cleanDate = isoDate.replace(/-/g, '');
-    const ics = [
-      'BEGIN:VCALENDAR',
-      'VERSION:2.0',
-      'PRODID:-//RADAR-TRAPPOLA//IT',
-      'BEGIN:VEVENT',
-      `DTSTART;VALUE=DATE:${cleanDate}`,
-      `DTEND;VALUE=DATE:${cleanDate}`,
-      `SUMMARY:SCADENZA LEGALE: ${title}`,
-      'DESCRIPTION:Promemoria generato da RADAR-TRAPPOLA.',
-      'END:VEVENT',
-      'END:VCALENDAR'
-    ].join('\r\n');
-    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `scadenza-${cleanDate}.ics`;
-    a.click();
-  }
+async function removePage(idx) {
+  const removed = pagesQueue.splice(idx, 1)[0];
+  if (removed && removed.key) { try { await radarDbDelete(removed.key); } catch(e) { console.warn(e); } }
+  renderQueue();
+  setStatus("Pagina rimossa. Restano " + pagesQueue.length + " pagine.");
+}
 
-  function copyPec() {
-    const txt = document.getElementById('pecTextarea').value;
-    navigator.clipboard.writeText(txt).then(() => alert('Testo PEC copiato negli appunti.'));
-  }
+async function clearQueue() {
+  pagesQueue = [];
+  try { await radarDbClear(); } catch (e) { showError("Impossibile svuotare la coda locale: " + e.message); }
+  renderQueue();
+  setStatus("Coda svuotata.");
+}
 
-  // Chat legale blindata sull'atto
-  function renderChatLog() {
-    const log = document.getElementById('chatLog');
-    log.innerHTML = '';
-    if (!currentReport || !currentReport.chatHistory.length) {
-      log.innerHTML = '<div class="msg ai">Consulente legale attivo sull'atto esaminato. Formuli un quesito tecnico-giuridico sulle clausole, sui termini o richieda una modifica alla bozza PEC.</div>';
-      return;
-    }
-    currentReport.chatHistory.forEach(m => {
-      const div = document.createElement('div');
-      div.className = 'msg ' + m.role;
-      div.textContent = m.text;
-      log.appendChild(div);
-    });
-    log.scrollTop = log.scrollHeight;
-  }
+async function startAnalysis() {
+  hideError();
+  const camera = document.getElementById("cameraInput");
+  const doc = document.getElementById("docInput");
 
-  function sendQuickChat(text) {
-    document.getElementById('chatInput').value = text;
-    sendChat();
-  }
+  // Legge entrambe le sorgenti: scatto singolo da fotocamera e selezione multipla dalla galleria.
+  await radarEnqueueFiles(camera && camera.files);
+  await radarEnqueueFiles(doc && doc.files);
+  await radarWaitForPending();
 
-  async function sendChat() {
-    if (!currentReport) return;
-    const input = document.getElementById('chatInput');
-    const q = input.value.trim();
-    if (!q) return;
-
-    const apiKey = (localStorage.getItem('radar_gemini_key') || '').trim();
-    if (!apiKey) return alert('Chiave API mancante.');
-
-    input.value = '';
-    currentReport.chatHistory.push({ role: 'user', text: q });
-    renderChatLog();
-
-    const d = currentReport.data;
-    const prompt = `Sei un avvocato civilista e amministrativista italiano. Rispondi con linguaggio strettamente tecnico-giuridico, formale, rigoroso e distaccato (nessun tono colloquiale, empatico o conversazionale).
-
-VINCOLO DI COMPETENZA TASSATIVO:
-Puoi rispondere ESCLUSIVAMENTE a quesiti giuridici, interpretativi o redazionali strettamente pertinenti al documento appena esaminato:
-- Titolo atto: ${d.titolo_atto}
-- Contesto tecnico: ${d.riepilogo_contesto_chat}
-- Criticità rilevate: ${JSON.stringify(d.criticita_legali)}
-- Bozza PEC attuale: ${document.getElementById('pecTextarea').value}
-
-Se la richiesta dell'utente riguarda argomenti estranei a questo specifico documento (es. altri problemi legali non connessi all'atto, cultura generale, meteo, cucina, programmazione, ecc.), rifiuta con questa formula esatta:
-"Quesito non pertinente. Il presente consulente opera esclusivamente in relazione all'atto documentale esaminato e alle relative tutele giuridiche."
-
-Se invece il quesito è pertinente e richiede anche una riformulazione o integrazione della bozza PEC, restituisci alla fine della risposta il testo aggiornato della lettera racchiuso esattamente tra i tag <PEC_AGGIORNATA> e </PEC_AGGIORNATA>.
-
-Storico conversazione sull'atto:
-${currentReport.chatHistory.map(m => (m.role === 'user' ? 'Utente: ' : 'Legale: ') + m.text).join('\n')}
-`;
-
-    try {
-      const reply = await callGeminiDirect(apiKey, [{ text: prompt }], false);
-      const pecMatch = reply.match(/<PEC_AGGIORNATA>([\s\S]*?)<\/PEC_AGGIORNATA>/i);
-      let cleanReply = reply;
-      if (pecMatch) {
-        document.getElementById('pecTextarea').value = pecMatch[1].trim();
-        d.bozza_pec = pecMatch[1].trim();
-        cleanReply = reply.replace(/<PEC_AGGIORNATA>[\s\S]*?<\/PEC_AGGIORNATA>/i, '\n[Bozza PEC aggiornata nel riquadro superiore.]').trim();
+  // Poi recupera le pagine persistenti da IndexedDB.
+  try {
+    const saved = await radarDbGetAll();
+    const keys = new Set(pagesQueue.map(p => p.key));
+    saved.filter(p => p.isImage).sort((a,b) => (a.addedAt || 0) - (b.addedAt || 0)).forEach(p => {
+      if (!keys.has(p.key)) {
+        if (p.isImage && !p.previewUrl) p.previewUrl = "data:" + p.mimeType + ";base64," + p.base64;
+        pagesQueue.push(p);
       }
-      currentReport.chatHistory.push({ role: 'ai', text: cleanReply });
-      saveToArchive(currentReport);
-      renderChatLog();
-    } catch (err) {
-      currentReport.chatHistory.push({ role: 'ai', text: `Errore tecnico nella risposta: ${err.message}` });
-      renderChatLog();
+    });
+  } catch (e) {
+    console.warn("IndexedDB non leggibile; continuo con i file disponibili in memoria.", e);
+  }
+
+  renderQueue();
+  if (pagesQueue.length === 0) {
+    showError("⚠️ Nessuna pagina acquisita. Seleziona/scatta almeno un file e riprova.");
+    return;
+  }
+
+  const apiKey = localStorage.getItem("radar_gemini_key");
+  if (!apiKey) {
+    document.getElementById("apiBox").style.display = "block";
+    showError("⚠️ Inserisci prima la tua Gemini API Key.");
+    return;
+  }
+
+  showView("loaderView");
+  document.getElementById("loaderTitle").innerText = "Analisi di " + pagesQueue.length + " pagine in corso...";
+
+  try {
+    const parts = [{ text: "Analizza questo fascicolo composto da " + pagesQueue.length + " pagine, nell'ordine indicato. Secondo le istruzioni di RADAR-TRAPPOLA." }];
+    pagesQueue.forEach(p => parts.push({ inlineData: { mimeType: p.mimeType, data: p.base64 } }));
+
+    const payload = {
+      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+      contents: [{ role: "user", parts }],
+      generationConfig: { responseMimeType: "application/json", responseSchema: RESPONSE_SCHEMA, temperature: 0.2 }
+    };
+
+    // Modelli verificabili: in caso di modello non disponibile si passa al successivo.
+    const models = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite"];
+    let resultJson = null;
+    let lastErr = "";
+
+    for (const m of models) {
+      try {
+        document.getElementById("loaderSub").innerText = "Analisi del documento e protezione dei dati personali (" + m + ")...";
+        const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + m + ":generateContent?key=" + encodeURIComponent(apiKey), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          lastErr = data.error && data.error.message ? data.error.message : ("Errore HTTP " + res.status);
+          continue;
+        }
+        const text = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+        if (!text) throw new Error("Risposta Gemini vuota o non valida.");
+        resultJson = JSON.parse(text);
+        break;
+      } catch (e) { lastErr = e.message; }
+    }
+
+    if (!resultJson) throw new Error(lastErr || "Nessuna risposta dal modello AI.");
+
+    currentReport = {
+      id: Date.now(),
+      date: new Date().toLocaleString("it-IT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+      pagesCount: pagesQueue.length,
+      data: resultJson,
+      chat: []
+    };
+
+    saveReportToArchive(currentReport);
+    await renderDashboard(currentReport, pagesQueue);
+    showView("dashView");
+    // La coda viene conservata fino al completamento del referto.
+    await radarDbClear();
+    pagesQueue = [];
+    renderQueue();
+  } catch (err) {
+    showView("homeView");
+    showError("❌ Errore analisi: " + err.message + ". Le pagine restano nella coda locale per riprovare.");
+  }
+}
+
+
+function radarEscapeText(value) {
+  return String(value == null ? "" : value);
+}
+
+function radarOfficialSource(url) {
+  try {
+    const host = new URL(url).hostname.toLowerCase().replace(/^www\./, "");
+    if (host.endsWith(".gov.it") || host.endsWith(".europa.eu")) return true;
+    return [
+      "normattiva.it", "gazzettaufficiale.it", "giustizia.it",
+      "cortecostituzionale.it", "cortedicassazione.it", "garanteprivacy.it",
+      "agcm.it", "arera.it", "inps.it", "consob.it", "ivass.it",
+      "carabinieri.it", "poliziadistato.it"
+    ].some(domain => host === domain || host.endsWith("." + domain));
+  } catch (e) { return false; }
+}
+
+function renderLegalResearch(verification) {
+  const badge = document.getElementById("legalResearchBadge");
+  const body = document.getElementById("legalResearchText");
+  const list = document.getElementById("legalResearchSources");
+  const button = document.getElementById("legalResearchButton");
+  if (!badge || !body || !list || !button) return;
+
+  list.replaceChildren();
+  if (!verification || !verification.attempted) {
+    badge.className = "legal-research-status warning";
+    badge.textContent = "DA AVVIARE";
+    body.textContent = "La verifica non è ancora stata avviata. Premi il pulsante per cercare le disposizioni applicabili e consultare le fonti.";
+    button.disabled = false;
+    button.textContent = "⚖️ AVVIA VERIFICA GIURIDICA AGGIORNATA";
+    return;
+  }
+
+  if (verification.errorType === "QUOTA_ESAURITA") {
+    badge.className = "legal-research-status danger";
+    badge.textContent = "QUOTA GEMINI ESAURITA";
+  } else if (verification.errorType === "CHIAVE_O_ACCESSO") {
+    badge.className = "legal-research-status warning";
+    badge.textContent = "VERIFICA CHIAVE API";
+  } else if (verification.errorType === "ERRORE_RETE") {
+    badge.className = "legal-research-status warning";
+    badge.textContent = "ERRORE DI CONNESSIONE";
+  } else if (verification.verified) {
+    const official = (verification.sources || []).some(x => x.official);
+    badge.className = "legal-research-status " + (verification.esito === "POSSIBILE_VIOLAZIONE" ? "danger" : verification.esito === "NESSUNA_ANOMALIA" ? "success" : "warning");
+    badge.textContent = official ? "FONTI UFFICIALI CONSULTATE" : "FONTI DA APPROFONDIRE";
+  } else {
+    badge.className = "legal-research-status warning";
+    badge.textContent = "NON VERIFICATA";
+  }
+  body.textContent = verification.testo || "Nessun risultato disponibile.";
+  (verification.sources || []).forEach(source => {
+    if (!source.url) return;
+    const li = document.createElement("li");
+    const a = document.createElement("a");
+    a.href = source.url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.textContent = (source.official ? "Fonte istituzionale: " : "Fonte consultata: ") + (source.title || source.url);
+    li.appendChild(a);
+    list.appendChild(li);
+  });
+  const stamp = verification.date ? "\n\nData e ora della ricerca: " + verification.date : "";
+  if (stamp && !body.textContent.includes(stamp.trim())) body.textContent += stamp;
+  button.disabled = false;
+  button.textContent = verification.errorType === "QUOTA_ESAURITA"
+    ? "VERIFICA QUOTA E RIPROVA PIÙ TARDI"
+    : verification.verified ? "↻ RIPETI VERIFICA GIURIDICA" : "↻ RIPROVA VERIFICA GIURIDICA";
+}
+
+function radarSanitizeLegalContext(value) {
+  return String(value || "")
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[EMAIL OSCURATA]")
+    .replace(/\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b/gi, "[IBAN OSCURATO]")
+    .replace(/\b[A-Z]{6}\d{2}[A-Z]\d{2}[A-Z]\d{3}[A-Z]\b/gi, "[CODICE FISCALE OSCURATO]")
+    .replace(/\b\d{10,}\b/g, "[NUMERO OSCURATO]")
+    .replace(/\+?\d[\d\s().-]{7,}\d/g, "[TELEFONO OSCURATO]")
+    .slice(0, 4200);
+}
+
+function radarClassifyLegalApiError(status, message) {
+  const msg = String(message || "");
+  if (status === 429 || /RESOURCE_EXHAUSTED|exceeded.*quota|quota.*exceed|rate.?limit|billing/i.test(msg)) {
+    return "QUOTA_ESAURITA";
+  }
+  if (status === 401 || status === 403 || /API key not valid|invalid api key|permission denied|API_KEY_INVALID/i.test(msg)) {
+    return "CHIAVE_O_ACCESSO";
+  }
+  if (status === 0 || /failed to fetch|networkerror|network request failed|connessione/i.test(msg)) {
+    return "ERRORE_RETE";
+  }
+  return "ERRORE_API";
+}
+
+function radarLegalApiErrorMessage(errorType, detail) {
+  if (errorType === "QUOTA_ESAURITA") {
+    return "La verifica giuridica NON è stata eseguita: Google Gemini ha segnalato che la quota disponibile è esaurita o che è stato raggiunto un limite di utilizzo. Nessuna norma è stata verificata e nessuna conclusione giuridica è stata prodotta.\n\nCosa fare: controlla i limiti del progetto, il piano e la fatturazione in Google AI Studio. Attendi il ripristino della quota oppure verifica che il progetto/API key utilizzato abbia il piano corretto. Non serve cambiare documento o ripetere subito la richiesta: finché il limite resta attivo, il tentativo fallirà nuovamente.\n\nDettaglio tecnico: " + detail;
+  }
+  if (errorType === "CHIAVE_O_ACCESSO") {
+    return "La verifica giuridica non è partita perché Google ha rifiutato la chiave API o l'accesso al modello. Controlla che la chiave sia valida e appartenga al progetto corretto in Google AI Studio. Nessuna norma è stata verificata.\n\nDettaglio tecnico: " + detail;
+  }
+  if (errorType === "ERRORE_RETE") {
+    return "La verifica giuridica non è partita per un problema di connessione. Controlla Internet e riprova quando la connessione è stabile. Nessuna norma è stata verificata.\n\nDettaglio tecnico: " + detail;
+  }
+  return "La verifica giuridica non è stata completata a causa di un errore del servizio. Nessuna norma è stata verificata.\n\nDettaglio tecnico: " + detail;
+}
+
+async function runLegalVerification() {
+  if (!currentReport) return;
+  const apiKey = localStorage.getItem("radar_gemini_key");
+  if (!apiKey) {
+    document.getElementById("apiBox").style.display = "block";
+    showError("Inserisci prima la Gemini API Key.");
+    return;
+  }
+
+  const button = document.getElementById("legalResearchButton");
+  const badge = document.getElementById("legalResearchBadge");
+  const body = document.getElementById("legalResearchText");
+  const sourceList = document.getElementById("legalResearchSources");
+  button.disabled = true;
+  button.textContent = "RICERCA GIURIDICA IN CORSO…";
+  badge.className = "legal-research-status warning";
+  badge.textContent = "RICERCA IN CORSO";
+  body.textContent = "RADAR sta cercando le norme pertinenti e verificando le fonti disponibili. Attendi il completamento.";
+  sourceList.replaceChildren();
+
+  const data = currentReport.data || {};
+  const safeSummary = radarSanitizeLegalContext(data.sintesi || "");
+  const safeRisks = radarSanitizeLegalContext(JSON.stringify(data.trappole || []));
+  const safeLawHints = radarSanitizeLegalContext(JSON.stringify(data.verifica_legge || []));
+  const safeContext = radarSanitizeLegalContext(data.contesto_estratto || "");
+  const prompt = `Sei il modulo di RICERCA GIURIDICA di RADAR. Devi eseguire una ricerca web reale tramite Google Search prima di formulare conclusioni.
+Caso da esaminare (dati personali rimossi per quanto riconoscibile):
+SINTESI: ${safeSummary}
+PUNTI CRITICI: ${safeRisks}
+RIFERIMENTI NORMATIVI PRELIMINARI: ${safeLawHints}
+ESTRATTO DEL DOCUMENTO: ${safeContext}
+
+ISTRUZIONI OBBLIGATORIE:
+1. Individua il tipo di documento e la questione giuridica concreta. Se i dati non bastano, dichiaralo.
+2. Cerca prima fonti primarie e istituzionali italiane/europee: Normattiva, Gazzetta Ufficiale, EUR-Lex e autorità competenti. Non citare una norma se non hai trovato una fonte attendibile che la confermi.
+3. Controlla, quando possibile, testo vigente, data di entrata in vigore, modifiche e ambito di applicazione. Distingui la norma vigente da testi storici o commenti.
+4. Collega ogni norma al passaggio specifico del documento. Non dichiarare una violazione certa se mancano elementi.
+5. Inizia la risposta con ESITO: seguito ESATTAMENTE da uno dei codici: POSSIBILE_VIOLAZIONE, DA_APPROFONDIRE, NESSUNA_ANOMALIA, NON_VERIFICABILE.
+6. Spiega: questione esaminata; norma e articolo; perché si applica o potrebbe applicarsi; cosa non è possibile concludere; prossimi controlli utili.
+7. Alla fine indica chiaramente quali fonti istituzionali hai effettivamente consultato. Non inventare URL, articoli, sentenze, date o fonti.
+8. Se non trovi fonti istituzionali pertinenti, usa ESITO: NON_VERIFICABILE e spiega il limite.
+9. Non dare garanzie di vittoria, validità o illegittimità. Non sostituire un avvocato.
+Rispondi in italiano, in modo preciso e comprensibile.`;
+
+  const models = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite"];
+  let finalText = "";
+  let grounding = null;
+  let lastError = "";
+  let fatalErrorType = "";
+
+  try {
+    for (const model of models) {
+      try {
+        const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(apiKey), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            tools: [{ google_search: {} }],
+            generationConfig: { temperature: 0.1, maxOutputTokens: 5000 }
+          })
+        });
+        const result = await response.json();
+        if (!response.ok) {
+          lastError = result.error && result.error.message ? result.error.message : ("Errore HTTP " + response.status);
+          const classified = radarClassifyLegalApiError(response.status, lastError);
+          if (classified === "QUOTA_ESAURITA" || classified === "CHIAVE_O_ACCESSO") {
+            fatalErrorType = classified;
+            break;
+          }
+          continue;
+        }
+        const candidate = result.candidates && result.candidates[0];
+        finalText = candidate && candidate.content && Array.isArray(candidate.content.parts)
+          ? candidate.content.parts.map(part => part.text || "").join("\n").trim()
+          : "";
+        grounding = candidate && candidate.groundingMetadata ? candidate.groundingMetadata : null;
+        if (!finalText) {
+          lastError = "La ricerca non ha restituito una risposta testuale.";
+          continue;
+        }
+        fatalErrorType = "";
+        break;
+      } catch (networkError) {
+        lastError = networkError.message || "Errore di rete";
+        const classified = radarClassifyLegalApiError(0, lastError);
+        if (classified === "ERRORE_RETE") fatalErrorType = "ERRORE_RETE";
+      }
+      if (fatalErrorType === "QUOTA_ESAURITA" || fatalErrorType === "CHIAVE_O_ACCESSO") break;
+    }
+
+    if (fatalErrorType) {
+      const friendly = radarLegalApiErrorMessage(fatalErrorType, lastError || "Errore API senza dettaglio.");
+      currentReport.data.verifica_giuridica = {
+        attempted: true,
+        verified: false,
+        esito: "NON_VERIFICABILE",
+        errorType: fatalErrorType,
+        testo: friendly,
+        date: new Date().toLocaleString("it-IT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+        queries: [],
+        sources: []
+      };
+      saveReportToArchive(currentReport);
+      renderLegalResearch(currentReport.data.verifica_giuridica);
+      return;
+    }
+
+    const chunks = grounding && Array.isArray(grounding.groundingChunks) ? grounding.groundingChunks : [];
+    const queries = grounding && Array.isArray(grounding.webSearchQueries) ? grounding.webSearchQueries : [];
+    const sources = [];
+    const seen = new Set();
+    chunks.forEach(chunk => {
+      const web = chunk && chunk.web;
+      if (!web || !web.uri || !/^https?:\/\//i.test(web.uri) || seen.has(web.uri)) return;
+      seen.add(web.uri);
+      sources.push({ title: web.title || web.uri, url: web.uri, official: radarOfficialSource(web.uri) });
+    });
+    const officialFound = sources.some(source => source.official);
+    const grounded = !!(finalText && queries.length && sources.length);
+    let esito = "NON_VERIFICABILE";
+    const match = finalText.match(/ESITO\s*:\s*(POSSIBILE_VIOLAZIONE|DA_APPROFONDIRE|NESSUNA_ANOMALIA|NON_VERIFICABILE)/i);
+    if (match) esito = match[1].toUpperCase();
+    else if (grounded) esito = "DA_APPROFONDIRE";
+
+    if (!finalText && lastError) {
+      const finalErrorType = radarClassifyLegalApiError(0, lastError);
+      const friendly = radarLegalApiErrorMessage(finalErrorType, lastError);
+      currentReport.data.verifica_giuridica = {
+        attempted: true,
+        verified: false,
+        esito: "NON_VERIFICABILE",
+        errorType: finalErrorType,
+        testo: friendly,
+        date: new Date().toLocaleString("it-IT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+        queries: [],
+        sources: []
+      };
+      saveReportToArchive(currentReport);
+      renderLegalResearch(currentReport.data.verifica_giuridica);
+      return;
+    }
+
+    let displayText = finalText || ("La ricerca non è stata completata. " + (lastError || "Nessun risultato ricevuto."));
+    if (!grounded) {
+      displayText = "RADAR non ha ricevuto metadati sufficienti per dimostrare che la ricerca Google sia stata effettivamente eseguita. Il testo generato non viene considerato una verifica giuridica.\n\n" + (finalText || lastError || "Nessun risultato disponibile.");
+      esito = "NON_VERIFICABILE";
+    } else if (!officialFound) {
+      displayText += "\n\nATTENZIONE: tra le fonti restituite non è stata riconosciuta una fonte istituzionale ufficiale. La ricerca non è sufficiente per confermare definitivamente il testo normativo.";
+      esito = esito === "POSSIBILE_VIOLAZIONE" ? "DA_APPROFONDIRE" : esito;
+    }
+
+    currentReport.data.verifica_giuridica = {
+      attempted: true,
+      verified: grounded && officialFound,
+      esito,
+      testo: displayText,
+      date: new Date().toLocaleString("it-IT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+      queries,
+      sources
+    };
+    saveReportToArchive(currentReport);
+    renderLegalResearch(currentReport.data.verifica_giuridica);
+  } catch (error) {
+    const detail = error.message || lastError || "errore non specificato";
+    const errorType = radarClassifyLegalApiError(0, detail);
+    currentReport.data.verifica_giuridica = {
+      attempted: true,
+      verified: false,
+      esito: "NON_VERIFICABILE",
+      errorType,
+      testo: radarLegalApiErrorMessage(errorType, detail),
+      date: new Date().toLocaleString("it-IT"),
+      queries: [],
+      sources: []
+    };
+    saveReportToArchive(currentReport);
+    renderLegalResearch(currentReport.data.verifica_giuridica);
+  }
+}
+
+
+async function renderDashboard(report, queueSnapshot) {
+  const data = report.data;
+  const kpi = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = String(value); };
+  kpi("kpiRisks", (data.trappole || []).length);
+  kpi("kpiLaws", (data.verifica_legge || []).length);
+  kpi("kpiDates", (data.scadenze || []).length);
+  document.getElementById("resSintesi").innerText = data.sintesi;
+  renderLegalResearch(data.verifica_giuridica);
+
+  document.getElementById("resTrappole").innerHTML = data.trappole.length
+    ? data.trappole.map(t => `<li><span class="tag tag-${t.gravita === 'alta' ? 'alta' : 'media'}">${t.gravita}</span><strong>${t.titolo}:</strong> ${t.spiegazione}</li>`).join("")
+    : "<li>Nessuna trappola evidente rilevata.</li>";
+
+  document.getElementById("resLegge").innerHTML = data.verifica_legge.map(l =>
+    `<li><span class="tag ${l.esito === 'regolare' ? 'tag-ok' : 'tag-alta'}">${l.esito}</span><strong>${l.norma}:</strong> ${l.dettaglio}</li>`
+  ).join("");
+
+  const scadList = document.getElementById("resScadenze");
+  const icsDiv = document.getElementById("icsButtons");
+  icsDiv.innerHTML = "";
+  if (data.scadenze.length) {
+    scadList.innerHTML = data.scadenze.map(s => `<li><strong>${s.data_iso}</strong> — ${s.azione}: ${s.dettaglio}</li>`).join("");
+    data.scadenze.forEach(s => {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s.data_iso)) {
+        const b = document.createElement("button");
+        b.className = "btn btn-secondary btn-small";
+        b.innerText = `📅 Salva promemoria (${s.data_iso})`;
+        b.onclick = () => downloadICS(s.azione, s.data_iso, s.dettaglio);
+        icsDiv.appendChild(b);
+      }
+    });
+  } else {
+    scadList.innerHTML = "<li>Nessuna scadenza critica rilevata.</li>";
+  }
+
+  // GDPR Redaction
+  const gallery = document.getElementById("gdprGallery");
+  const btnPdf = document.getElementById("btnPdfGdpr");
+  const gdprInfo = document.getElementById("gdprInfo");
+  gallery.innerHTML = "";
+  redactedCanvases = [];
+
+  const allPages = queueSnapshot || [];
+  const imgPages = allPages.filter(p => p.isImage);
+  const pdfPages = allPages.filter(p => !p.isImage);
+  let totalBoxes = 0;
+  let redactionComplete = imgPages.length > 0;
+
+  for (let i = 0; i < imgPages.length; i++) {
+    const pagePii = (data.pii_per_pagina || []).find(x => x.pagina === i + 1) || (data.pii_per_pagina || [])[i] || { boxes: [] };
+    const boxes = Array.isArray(pagePii.boxes) ? pagePii.boxes : [];
+    totalBoxes += boxes.length;
+    try {
+      const canvas = await buildRedactedCanvas(imgPages[i].previewUrl, boxes);
+      redactedCanvases.push(canvas);
+      const lbl = document.createElement("div");
+      lbl.style.cssText = "font-size:11px;font-weight:700;margin-top:8px;color:#334155;";
+      lbl.innerText = `Immagine ${i + 1} (${boxes.length} dati oscurati)`;
+      gallery.appendChild(lbl);
+      gallery.appendChild(canvas);
+    } catch (e) {
+      redactionComplete = false;
+      const err = document.createElement("p");
+      err.style.cssText = "font-size:12px;color:#b91c1c;font-weight:700;";
+      err.innerText = "Immagine " + (i + 1) + ": oscuramento non completato. Esportazione PDF disabilitata.";
+      gallery.appendChild(err);
     }
   }
 
-  // Archivio locale
-  function getArchive() {
-    try { return JSON.parse(localStorage.getItem('radar_archive_v24') || '[]'); }
-    catch { return []; }
+  if (pdfPages.length) {
+    redactionComplete = false;
+    const warning = document.createElement("p");
+    warning.style.cssText = "font-size:12px;color:#b45309;font-weight:700;";
+    warning.innerText = pdfPages.length + " file PDF presenti: analizzati da Gemini, ma non ancora rasterizzati e oscurati. Non verranno inclusi in un PDF censurato.";
+    gallery.appendChild(warning);
   }
 
-  function saveToArchive(rep) {
-    const list = getArchive();
-    const idx = list.findIndex(x => x.id === rep.id);
-    if (idx >= 0) list[idx] = rep;
-    else list.unshift(rep);
-    localStorage.setItem('radar_archive_v24', JSON.stringify(list.slice(0, 25)));
-    updateArchiveBadge();
+  if (!allPages.length) {
+    gdprInfo.innerText = "Referto caricato dall'archivio: le immagini originali non sono disponibili per l'oscuramento.";
+  } else if (redactionComplete) {
+    gdprInfo.innerText = `Oscurati ${totalBoxes} campi sensibili su ${imgPages.length} immagini.`;
+  } else if (imgPages.length || pdfPages.length) {
+    gdprInfo.innerText = "ATTENZIONE: oscuramento non completo per tutte le pagine. Esportazione PDF unico disabilitata.";
+  } else {
+    gdprInfo.innerText = "Nessuna pagina immagine disponibile per l'oscuramento.";
+  }
+  btnPdf.style.display = redactionComplete && imgPages.length === allPages.length && redactedCanvases.length === allPages.length ? "flex" : "none";
+
+  document.getElementById("resPecOggetto").innerText = "Oggetto: " + data.contromossa.oggetto_pec;
+  document.getElementById("resPecTesto").innerText = data.contromossa.testo_bozza;
+  renderChatLog();
+}
+
+function buildRedactedCanvas(imgSrc, boxes) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onerror = () => reject(new Error("Impossibile aprire l'immagine per l'oscuramento dei dati personali."));
+    img.onload = () => {
+      try {
+        if (!img.naturalWidth || !img.naturalHeight) throw new Error("Immagine vuota o non valida.");
+        const c = document.createElement("canvas");
+        c.width = img.naturalWidth; c.height = img.naturalHeight;
+        const ctx = c.getContext("2d");
+        if (!ctx) throw new Error("Canvas non disponibile.");
+        ctx.drawImage(img, 0, 0);
+        ctx.fillStyle = "#000000";
+        (Array.isArray(boxes) ? boxes : []).forEach(b => {
+          if (!Array.isArray(b) || b.length !== 4) return;
+          let [ymin, xmin, ymax, xmax] = b.map(Number);
+          if (![ymin, xmin, ymax, xmax].every(Number.isFinite)) return;
+          ymin = Math.max(0, Math.min(1000, ymin));
+          xmin = Math.max(0, Math.min(1000, xmin));
+          ymax = Math.max(0, Math.min(1000, ymax));
+          xmax = Math.max(0, Math.min(1000, xmax));
+          if (ymax <= ymin || xmax <= xmin) return;
+          const padX = 6, padY = 4;
+          const x1 = Math.max(0, Math.floor((xmin / 1000) * img.naturalWidth - padX));
+          const y1 = Math.max(0, Math.floor((ymin / 1000) * img.naturalHeight - padY));
+          const x2 = Math.min(img.naturalWidth, Math.ceil((xmax / 1000) * img.naturalWidth + padX));
+          const y2 = Math.min(img.naturalHeight, Math.ceil((ymax / 1000) * img.naturalHeight + padY));
+          if (x2 > x1 && y2 > y1) ctx.fillRect(x1, y1, x2 - x1, y2 - y1);
+        });
+        resolve(c);
+      } catch (err) {
+        reject(err);
+      }
+    };
+    img.src = imgSrc;
+  });
+}
+
+function downloadAllRedactedPDF() {
+  if (!redactedCanvases.length) return;
+  const pdfBlob = createPdfFromCanvases(redactedCanvases);
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(pdfBlob);
+  link.download = `RADAR-TRAPPOLA-Censurato-${Date.now()}.pdf`;
+  link.click();
+}
+
+function createPdfFromCanvases(canvases) {
+  const enc = new TextEncoder();
+  const chunks = [];
+  let offset = 0;
+  const xref = [0];
+
+  function pushStr(value) {
+    const bytes = enc.encode(value);
+    chunks.push(bytes);
+    offset += bytes.length;
+  }
+  function pushBytes(bytes) {
+    chunks.push(bytes);
+    offset += bytes.length;
   }
 
-  function updateArchiveBadge() {
-    document.getElementById('archCount').textContent = getArchive().length;
-  }
+  pushStr("%PDF-1.4\n");
+  const pageIds = [];
+  let objId = 3;
 
-  function openArchive() {
-    const list = getArchive();
-    const container = document.getElementById('archiveList');
-    container.innerHTML = list.length ? '' : '<p style="color:var(--muted); font-size:0.88rem;">Nessuna analisi salvata in archivio.</p>';
-    list.forEach(item => {
-      const div = document.createElement('div');
-      div.className = 'archive-item';
-      div.innerHTML = `
-        <div>
-          <strong style="font-size:0.9rem; display:block;">${escapeHtml(item.data.titolo_atto || 'Documento')}</strong>
-          <span style="font-size:0.78rem; color:var(--muted);">${escapeHtml(item.date)} · ${(item.data.criticita_legali || []).length} criticità</span>
-        </div>
-        <div style="display:flex; gap:6px;">
-          <button class="btn-dark" onclick="loadArchived(${item.id})">Apri</button>
-          <button class="btn-dark" style="background:#7f1d1d;" onclick="deleteArchived(${item.id})">🗑</button>
-        </div>
-      `;
-      container.appendChild(div);
+  const imagesData = canvases.map(canvas => {
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+    const binary = atob(dataUrl.split(",")[1]);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return { w: canvas.width, h: canvas.height, bytes };
+  });
+
+  imagesData.forEach(image => {
+    pageIds.push({
+      pId: objId++,
+      cId: objId++,
+      iId: objId++,
+      w: image.w,
+      h: image.h,
+      bytes: image.bytes
     });
-    showView('archiveView');
-  }
+  });
 
-  async function loadArchived(id) {
-    const item = getArchive().find(x => x.id === id);
-    if (!item) return;
-    currentReport = item;
-    await renderReport(currentReport, []);
-    showView('reportView');
-  }
+  xref[1] = offset;
+  pushStr("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
 
-  function deleteArchived(id) {
-    const list = getArchive().filter(x => x.id !== id);
-    localStorage.setItem('radar_archive_v24', JSON.stringify(list));
+  xref[2] = offset;
+  pushStr("2 0 obj\n<< /Type /Pages /Kids [" +
+    pageIds.map(page => page.pId + " 0 R").join(" ") +
+    "] /Count " + pageIds.length + " >>\nendobj\n");
+
+  pageIds.forEach((page, index) => {
+    const pageWidth = 595;
+    const pageHeight = Math.round((page.h / page.w) * pageWidth);
+
+    xref[page.pId] = offset;
+    pushStr(page.pId + " 0 obj\n" +
+      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + pageWidth + " " + pageHeight +
+      "] /Resources << /XObject << /Im" + index + " " + page.iId +
+      " 0 R >> >> /Contents " + page.cId + " 0 R >>\nendobj\n");
+
+    const stream = "q " + pageWidth + " 0 0 " + pageHeight + " 0 0 cm /Im" + index + " Do Q";
+    const streamBytes = enc.encode(stream);
+    xref[page.cId] = offset;
+    pushStr(page.cId + " 0 obj\n<< /Length " + streamBytes.length +
+      " >>\nstream\n" + stream + "\nendstream\nendobj\n");
+
+    xref[page.iId] = offset;
+    pushStr(page.iId + " 0 obj\n" +
+      "<< /Type /XObject /Subtype /Image /Width " + page.w +
+      " /Height " + page.h +
+      " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " +
+      page.bytes.length + " >>\nstream\n");
+    pushBytes(page.bytes);
+    pushStr("\nendstream\nendobj\n");
+  });
+
+  const xrefStart = offset;
+  pushStr("xref\n0 " + objId + "\n0000000000 65535 f \n");
+  for (let i = 1; i < objId; i++) {
+    pushStr(String(xref[i]).padStart(10, "0") + " 00000 n \n");
+  }
+  pushStr("trailer\n<< /Size " + objId +
+    " /Root 1 0 R >>\nstartxref\n" + xrefStart + "\n%%EOF");
+  return new Blob(chunks, { type: "application/pdf" });
+}
+
+// ASSISTENTE BLINDATO SUL SINGOLO DOCUMENTO
+function sendQuickChat(text) {
+  document.getElementById("chatInput").value = text;
+  sendChat();
+}
+
+async function sendChat() {
+  const input = document.getElementById("chatInput");
+  const msg = input.value.trim();
+  if (!msg || !currentReport) return;
+
+  const apiKey = localStorage.getItem("radar_gemini_key");
+  if (!apiKey) return alert("Imposta prima la Gemini API Key.");
+
+  input.value = "";
+  currentReport.chat.push({ role: "user", text: msg });
+  renderChatLog();
+
+  const chatSys = `Sei l'assistente legale di RADAR-TRAPPOLA dedicato ESCLUSIVAMENTE a questo singolo documento.
+CONTESTO DEL DOCUMENTO ANALIZZATO:
+- Sintesi: ${currentReport.data.sintesi}
+- Dettagli estratti: ${currentReport.data.contesto_estratto}
+- Trappole rilevate: ${JSON.stringify(currentReport.data.trappole)}
+- Bozza PEC attuale: Oggetto: ${currentReport.data.contromossa.oggetto_pec} | Testo: ${currentReport.data.contromossa.testo_bozza}
+- Verifica giuridica separata: ${currentReport.data.verifica_giuridica ? JSON.stringify(currentReport.data.verifica_giuridica) : "NON ANCORA ESEGUITA: non dichiarare norme verificate e invita ad avviare la verifica dedicata."}
+
+REGOLE RIGIDE (GUARDRAIL):
+1. Rispondi SOLO a domande su clausole, articoli, scadenze, rischi o modifiche alla lettera PEC relativi a QUESTO documento.
+2. Se l'utente fa qualsiasi domanda estranea o fuori tema (es. altri argomenti, meteo, ricette, altri documenti non caricati), rifiuta in modo fermo ma cortese dicendo: "⚠️ Questa domanda riguarda un altro argomento non di competenza di questo documento. Posso aiutarti solo su clausole, rischi, scadenze o modifica della lettera relativi all'atto analizzato."
+3. Restituisci JSON: { "risposta": "testo risposta", "aggiorna_pec": boolean, "nuovo_oggetto_pec": "string", "nuovo_testo_pec": "string" }.`;
+
+  const chatSchema = {
+    type: "OBJECT",
+    properties: {
+      risposta: { type: "STRING" },
+      aggiorna_pec: { type: "BOOLEAN" },
+      nuovo_oggetto_pec: { type: "STRING" },
+      nuovo_testo_pec: { type: "STRING" }
+    },
+    required: ["risposta", "aggiorna_pec", "nuovo_oggetto_pec", "nuovo_testo_pec"]
+  };
+
+  try {
+    const chatModels = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite"];
+    let res = null, d = null, chatLastErr = "";
+    for (const model of chatModels) {
+      try {
+        res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: chatSys }] },
+            contents: [{ role: "user", parts: [{ text: msg }] }],
+            generationConfig: { responseMimeType: "application/json", responseSchema: chatSchema, temperature: 0.2 }
+          })
+        });
+        d = await res.json();
+        if (res.ok) break;
+        chatLastErr = d.error?.message || ("Errore HTTP " + res.status);
+      } catch (networkError) {
+        chatLastErr = networkError.message || "Errore di rete";
+      }
+    }
+    if (!res || !res.ok) throw new Error(chatLastErr || "Modelli Gemini non disponibili.");
+    const parsed = JSON.parse(d.candidates[0].content.parts[0].text);
+
+    currentReport.chat.push({ role: "ai", text: parsed.risposta });
+    if (parsed.aggiorna_pec && parsed.nuovo_testo_pec) {
+      currentReport.data.contromossa.oggetto_pec = parsed.nuovo_oggetto_pec || currentReport.data.contromossa.oggetto_pec;
+      currentReport.data.contromossa.testo_bozza = parsed.nuovo_testo_pec;
+      document.getElementById("resPecOggetto").innerText = "Oggetto: " + currentReport.data.contromossa.oggetto_pec;
+      document.getElementById("resPecTesto").innerText = currentReport.data.contromossa.testo_bozza;
+    }
+    saveReportToArchive(currentReport);
+    renderChatLog();
+  } catch (e) {
+    currentReport.chat.push({ role: "ai", text: "❌ Errore: " + e.message });
+    renderChatLog();
+  }
+}
+
+function renderChatLog() {
+  const box = document.getElementById("chatLog");
+  if (!currentReport || !currentReport.chat.length) {
+    box.innerHTML = "";
+    return;
+  }
+  box.innerHTML = currentReport.chat.map(m =>
+    `<div class="chat-msg ${m.role === 'user' ? 'chat-user' : 'chat-ai'}">${m.text}</div>`
+  ).join("");
+  box.scrollTop = box.scrollHeight;
+}
+
+// ARCHIVIO LOCALE LEGGERO
+function getArchive() {
+  try { return JSON.parse(localStorage.getItem("radar_archive_v13") || "[]"); }
+  catch (e) { return []; }
+}
+
+function saveReportToArchive(rep) {
+  try {
+    let list = getArchive().filter(x => x.id !== rep.id);
+    list.unshift(rep);
+    if (list.length > 25) list = list.slice(0, 25);
+    localStorage.setItem("radar_archive_v13", JSON.stringify(list));
     updateArchiveBadge();
-    openArchive();
-  }
+  } catch (e) {}
+}
 
-  function escapeHtml(str) {
-    return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function updateArchiveBadge() {
+  document.getElementById("archCount").innerText = getArchive().length;
+}
+
+function openArchive() {
+  const list = getArchive();
+  const container = document.getElementById("archiveList");
+  if (!list.length) {
+    container.innerHTML = `<p style="font-size:13px;color:#64748b;">Nessun documento ancora salvato in archivio.</p>`;
+  } else {
+    container.innerHTML = list.map(item => `
+      <div class="archive-item">
+        <div style="flex:1;cursor:pointer;" onclick="loadArchivedReport(${item.id})">
+          <div style="font-size:11px;color:#64748b;font-weight:700;">${item.date} • ${item.pagesCount} pag.</div>
+          <div style="font-size:13px;font-weight:700;color:#1e293b;margin-top:2px;">${item.data.sintesi.slice(0, 85)}...</div>
+        </div>
+        <button class="clear-btn" onclick="deleteArchivedReport(${item.id})">🗑️</button>
+      </div>
+    `).join("");
   }
+  showView("archiveView");
+}
+
+async function loadArchivedReport(id) {
+  const item = getArchive().find(x => x.id === id);
+  if (!item) return;
+  currentReport = item;
+  await renderDashboard(currentReport, []);
+  showView("dashView");
+}
+
+function deleteArchivedReport(id) {
+  const list = getArchive().filter(x => x.id !== id);
+  localStorage.setItem("radar_archive_v13", JSON.stringify(list));
+  updateArchiveBadge();
+  openArchive();
+}
+
+function downloadICS(title, dateIso, desc) {
+  const d = dateIso.replace(/-/g, "");
+  const ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//RADAR-TRAPPOLA//IT","BEGIN:VEVENT",`DTSTART;VALUE=DATE:${d}`,`DTEND;VALUE=DATE:${d}`,`SUMMARY:⚠️ RADAR-TRAPPOLA: ${title}`,`DESCRIPTION:${desc.replace(/\n/g," ")}`,"END:VEVENT","END:VCALENDAR"].join("\r\n");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+  link.download = `scadenza-${dateIso}.ics`;
+  link.click();
+}
+
+function copyPec() {
+  navigator.clipboard.writeText(`${document.getElementById("resPecOggetto").innerText}
+
+${document.getElementById("resPecTesto").innerText}`);
+  alert("✓ Bozza PEC copiata negli appunti!");
+}
+
+function radarGoTo(id) {
+  const target = document.getElementById(id);
+  if (!target) return;
+  target.scrollIntoView({ behavior: "smooth", block: "start" });
+  document.querySelectorAll(".dash-quicknav button").forEach(b => {
+    b.classList.toggle("active", b.getAttribute("onclick") === "radarGoTo('" + id + "')");
+  });
+}
+
+function showView(id) {
+  ["homeView", "loaderView", "archiveView", "dashView"].forEach(v => {
+    document.getElementById(v).style.display = v === id ? (id === "dashView" ? "grid" : "block") : "none";
+  });
+  document.querySelector(".container").classList.toggle("dashboard-mode", id === "dashView");
+}
+
+async function newScan() {
+  pagesQueue = [];
+  try { await radarDbClear(); } catch (e) { showError("Impossibile svuotare la coda locale: " + e.message); }
+  renderQueue();
+  hideError();
+  setStatus("Pronto per una nuova scansione.");
+  showView("homeView");
+}
 </script>
 </body>
 </html>
