@@ -1048,7 +1048,7 @@ async function startAnalysis() {
     };
 
     // Modelli verificabili: in caso di modello non disponibile si passa al successivo.
-    const models = ["gemini-2.5-flash-lite", "gemini-3-flash-preview", "gemini-2.0-flash", "gemini-2.5-flash"];
+    const models = ["gemini-2.5-flash", "gemini-3-flash-preview", "gemini-2.0-flash", "gemini-2.5-flash-lite"];
     let resultJson = null;
     let lastErr = "";
 
@@ -1365,7 +1365,7 @@ REGOLE TASSATIVE (GUARDRAIL):
   };
 
   try {
-        const chatModels = ["gemini-2.5-flash-lite", "gemini-3-flash-preview", "gemini-2.0-flash", "gemini-2.5-flash"];
+        const chatModels = ["gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-3-flash-preview", "gemini-2.5-flash"];
     let res = null, d = null, chatLastErr = "";
     for (const model of chatModels) {
       try {
