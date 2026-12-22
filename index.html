@@ -585,21 +585,7 @@ body{background:#f3f6fb;color:var(--ink);padding:clamp(10px,2.4vw,28px);font-fam
       <h3>⚖️ Verifica di Legge Italiana</h3>
       <ul class="item-list" id="resLegge"></ul>
     </div>
-
-    <section class="legal-research-card" id="legalResearchPanel" aria-labelledby="legalResearchTitle">
-      <div class="legal-research-head">
-        <span class="legal-research-kicker">CONTROLLO GIURIDICO SEPARATO</span>
-        <span class="legal-research-status warning" id="legalResearchBadge">DA AVVIARE</span>
-      </div>
-      <h3 class="legal-research-title" id="legalResearchTitle">⚖️ Verifica giuridica con fonti aggiornate</h3>
-      <p class="legal-research-copy">Questa funzione effettua una ricerca normativa dedicata sul caso emerso dal documento. Distingue le ipotesi dai fatti accertati e mostra le fonti effettivamente consultate.</p>
-      <div class="legal-research-result" id="legalResearchText">La verifica non è ancora stata avviata. Premi il pulsante per cercare le disposizioni applicabili e consultare le fonti.</div>
-      <ul class="legal-research-sources" id="legalResearchSources"></ul>
-      <button class="legal-research-btn" id="legalResearchButton" type="button" onclick="runLegalVerification()">⚖️ AVVIA VERIFICA GIURIDICA AGGIORNATA</button>
-      <p class="legal-research-note">La ricerca online usa la funzione Google Search di Gemini e può consumare quota o generare costi secondo il piano API. Una ricerca automatica non certifica la validità del documento e non sostituisce il parere di un professionista. Se non vengono trovate fonti ufficiali verificabili, RADAR lo dichiarerà.</p>
-    </section>
-
-    <div class="section-card card-yellow" id="sec-dates">
+        <div class="section-card card-yellow" id="sec-dates">
       <h3>🟡 Scadenze e calendario</h3>
       <ul class="item-list" id="resScadenze"></ul>
       <div id="icsButtons"></div>
@@ -642,14 +628,14 @@ body{background:#f3f6fb;color:var(--ink);padding:clamp(10px,2.4vw,28px);font-fam
 </div>
 
 <script>
-const SYSTEM_PROMPT = `Sei RADAR-TRAPPOLA, assistente legale e privacy specializzato nel diritto italiano (Codice Civile, Codice del Consumo D.Lgs. 206/2005, Legge Locazioni 431/98, Codice della Strada, Legge 241/90, GDPR).
-Analizza tutte le pagine del documento fornite in ordine e restituisci esclusivamente JSON valido:
-- sintesi: riassunto chiaro in max 3 righe senza burocratese.
-- contesto_estratto: testo sintetico dettagliato di tutte le clausole, date, importi e articoli rilevanti trovati nel fascicolo (serve per rispondere alle domande successive).
-- trappole: array di {titolo, spiegazione, gravita ("alta" o "media")}.
-- verifica_legge: array di {norma, esito ("regolare", "anomalia" o "nulla"), dettaglio}.
-- scadenze: array di {azione, data_iso ("YYYY-MM-DD"), dettaglio}.
-- contromossa: {oggetto_pec, testo_bozza}.
+const SYSTEM_PROMPT = `Sei un giurista e avvocato civilista e amministrativista italiano con rigorosa preparazione tecnico-legale. Evita ogni tono colloquiale o discorsivo: adotta un registro formale, preciso e giuridicamente fondato.
+Analizza l'atto o il contratto in tutte le sue pagine nell'ordine fornito, secondo l'ordinamento italiano ed europeo vigente (Codice Civile, D.Lgs. 206/2005 Codice del Consumo, L. 431/1998, D.Lgs. 285/1992 Codice della Strada, L. 241/1990, L. 689/1981, Reg. UE 2016/679 GDPR) e restituisci esclusivamente JSON valido:
+- sintesi: qualificazione giuridica sintetica dell'atto, parti, oggetto ed effetti essenziali (max 3 righe, linguaggio tecnico chiaro).
+- contesto_estratto: ricostruzione analitica di tutte le clausole, pattuizioni, importi, termini, condizioni generali e riferimenti normativi presenti nell'atto.
+- trappole: array di {titolo, spiegazione (con inquadramento giuridico del pregiudizio, squilibrio sinallagmatico, clausola vessatoria ex artt. 1341-1342 c.c. o 33-36 Cod. Cons., penale eccessiva ex art. 1384 c.c. o decadenza), gravita ("alta" o "media")}.
+- verifica_legge: array di {norma (articolo e fonte normativa esatta), esito ("regolare", "anomalia" o "nulla"), dettaglio (valutazione tecnico-giuridica su validità, efficacia, nullità, annullabilità o vizi formali/sostanziali)}.
+- scadenze: array di {azione (adempimento, opposizione, recesso o diffida), data_iso ("YYYY-MM-DD"), dettaglio (natura perentoria o ordinatoria del termine ed effetti della decadenza)}.
+- contromossa: {oggetto_pec, testo_bozza (atto formale di diffida, messa in mora, contestazione o esercizio di diritto potestativo redatto in stile forense con puntuale richiamo agli articoli di legge violati o applicabili)}.
 - pii_per_pagina: array con un elemento per ogni immagine caricata nell'esatto ordine, numerate da 1 a N, ciascuno contenente {pagina: numero progressivo da 1, boxes: [[ymin, xmin, ymax, xmax], ...]} con coordinate normalizzate 0-1000 dei dati personali (nomi, cognomi, CF, indirizzi, targhe, IBAN, telefoni, email, firme).`;
 
 const RESPONSE_SCHEMA = {
@@ -1108,298 +1094,6 @@ async function startAnalysis() {
     showError("❌ Errore analisi: " + err.message + ". Le pagine restano nella coda locale per riprovare.");
   }
 }
-
-
-function radarEscapeText(value) {
-  return String(value == null ? "" : value);
-}
-
-function radarOfficialSource(url) {
-  try {
-    const host = new URL(url).hostname.toLowerCase().replace(/^www\./, "");
-    if (host.endsWith(".gov.it") || host.endsWith(".europa.eu")) return true;
-    return [
-      "normattiva.it", "gazzettaufficiale.it", "giustizia.it",
-      "cortecostituzionale.it", "cortedicassazione.it", "garanteprivacy.it",
-      "agcm.it", "arera.it", "inps.it", "consob.it", "ivass.it",
-      "carabinieri.it", "poliziadistato.it"
-    ].some(domain => host === domain || host.endsWith("." + domain));
-  } catch (e) { return false; }
-}
-
-function renderLegalResearch(verification) {
-  const badge = document.getElementById("legalResearchBadge");
-  const body = document.getElementById("legalResearchText");
-  const list = document.getElementById("legalResearchSources");
-  const button = document.getElementById("legalResearchButton");
-  if (!badge || !body || !list || !button) return;
-
-  list.replaceChildren();
-  if (!verification || !verification.attempted) {
-    badge.className = "legal-research-status warning";
-    badge.textContent = "DA AVVIARE";
-    body.textContent = "La verifica non è ancora stata avviata. Premi il pulsante per cercare le disposizioni applicabili e consultare le fonti.";
-    button.disabled = false;
-    button.textContent = "⚖️ AVVIA VERIFICA GIURIDICA AGGIORNATA";
-    return;
-  }
-
-  if (verification.errorType === "QUOTA_ESAURITA") {
-    badge.className = "legal-research-status danger";
-    badge.textContent = "QUOTA GEMINI ESAURITA";
-  } else if (verification.errorType === "CHIAVE_O_ACCESSO") {
-    badge.className = "legal-research-status warning";
-    badge.textContent = "VERIFICA CHIAVE API";
-  } else if (verification.errorType === "ERRORE_RETE") {
-    badge.className = "legal-research-status warning";
-    badge.textContent = "ERRORE DI CONNESSIONE";
-  } else if (verification.verified) {
-    const official = (verification.sources || []).some(x => x.official);
-    badge.className = "legal-research-status " + (verification.esito === "POSSIBILE_VIOLAZIONE" ? "danger" : verification.esito === "NESSUNA_ANOMALIA" ? "success" : "warning");
-    badge.textContent = official ? "FONTI UFFICIALI CONSULTATE" : "FONTI DA APPROFONDIRE";
-  } else {
-    badge.className = "legal-research-status warning";
-    badge.textContent = "NON VERIFICATA";
-  }
-  body.textContent = verification.testo || "Nessun risultato disponibile.";
-  (verification.sources || []).forEach(source => {
-    if (!source.url) return;
-    const li = document.createElement("li");
-    const a = document.createElement("a");
-    a.href = source.url;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    a.textContent = (source.official ? "Fonte istituzionale: " : "Fonte consultata: ") + (source.title || source.url);
-    li.appendChild(a);
-    list.appendChild(li);
-  });
-  const stamp = verification.date ? "\n\nData e ora della ricerca: " + verification.date : "";
-  if (stamp && !body.textContent.includes(stamp.trim())) body.textContent += stamp;
-  button.disabled = false;
-  button.textContent = verification.errorType === "QUOTA_ESAURITA"
-    ? "VERIFICA QUOTA E RIPROVA PIÙ TARDI"
-    : verification.verified ? "↻ RIPETI VERIFICA GIURIDICA" : "↻ RIPROVA VERIFICA GIURIDICA";
-}
-
-function radarSanitizeLegalContext(value) {
-  return String(value || "")
-    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[EMAIL OSCURATA]")
-    .replace(/\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b/gi, "[IBAN OSCURATO]")
-    .replace(/\b[A-Z]{6}\d{2}[A-Z]\d{2}[A-Z]\d{3}[A-Z]\b/gi, "[CODICE FISCALE OSCURATO]")
-    .replace(/\b\d{10,}\b/g, "[NUMERO OSCURATO]")
-    .replace(/\+?\d[\d\s().-]{7,}\d/g, "[TELEFONO OSCURATO]")
-    .slice(0, 4200);
-}
-
-function radarClassifyLegalApiError(status, message) {
-  const msg = String(message || "");
-  if (status === 429 || /RESOURCE_EXHAUSTED|exceeded.*quota|quota.*exceed|rate.?limit|billing/i.test(msg)) {
-    return "QUOTA_ESAURITA";
-  }
-  if (status === 401 || status === 403 || /API key not valid|invalid api key|permission denied|API_KEY_INVALID/i.test(msg)) {
-    return "CHIAVE_O_ACCESSO";
-  }
-  if (status === 0 || /failed to fetch|networkerror|network request failed|connessione/i.test(msg)) {
-    return "ERRORE_RETE";
-  }
-  return "ERRORE_API";
-}
-
-function radarLegalApiErrorMessage(errorType, detail) {
-  if (errorType === "QUOTA_ESAURITA") {
-    return "La verifica giuridica NON è stata eseguita: Google Gemini ha segnalato che la quota disponibile è esaurita o che è stato raggiunto un limite di utilizzo. Nessuna norma è stata verificata e nessuna conclusione giuridica è stata prodotta.\n\nCosa fare: controlla i limiti del progetto, il piano e la fatturazione in Google AI Studio. Attendi il ripristino della quota oppure verifica che il progetto/API key utilizzato abbia il piano corretto. Non serve cambiare documento o ripetere subito la richiesta: finché il limite resta attivo, il tentativo fallirà nuovamente.\n\nDettaglio tecnico: " + detail;
-  }
-  if (errorType === "CHIAVE_O_ACCESSO") {
-    return "La verifica giuridica non è partita perché Google ha rifiutato la chiave API o l'accesso al modello. Controlla che la chiave sia valida e appartenga al progetto corretto in Google AI Studio. Nessuna norma è stata verificata.\n\nDettaglio tecnico: " + detail;
-  }
-  if (errorType === "ERRORE_RETE") {
-    return "La verifica giuridica non è partita per un problema di connessione. Controlla Internet e riprova quando la connessione è stabile. Nessuna norma è stata verificata.\n\nDettaglio tecnico: " + detail;
-  }
-  return "La verifica giuridica non è stata completata a causa di un errore del servizio. Nessuna norma è stata verificata.\n\nDettaglio tecnico: " + detail;
-}
-
-async function runLegalVerification() {
-  if (!currentReport) return;
-  const apiKey = localStorage.getItem("radar_gemini_key");
-  if (!apiKey) {
-    document.getElementById("apiBox").style.display = "block";
-    showError("Inserisci prima la Gemini API Key.");
-    return;
-  }
-
-  const button = document.getElementById("legalResearchButton");
-  const badge = document.getElementById("legalResearchBadge");
-  const body = document.getElementById("legalResearchText");
-  const sourceList = document.getElementById("legalResearchSources");
-  button.disabled = true;
-  button.textContent = "RICERCA GIURIDICA IN CORSO…";
-  badge.className = "legal-research-status warning";
-  badge.textContent = "RICERCA IN CORSO";
-  body.textContent = "RADAR sta cercando le norme pertinenti e verificando le fonti disponibili. Attendi il completamento.";
-  sourceList.replaceChildren();
-
-  const data = currentReport.data || {};
-  const safeSummary = radarSanitizeLegalContext(data.sintesi || "");
-  const safeRisks = radarSanitizeLegalContext(JSON.stringify(data.trappole || []));
-  const safeLawHints = radarSanitizeLegalContext(JSON.stringify(data.verifica_legge || []));
-  const safeContext = radarSanitizeLegalContext(data.contesto_estratto || "");
-  const prompt = `Sei il modulo di RICERCA GIURIDICA di RADAR. Devi eseguire una ricerca web reale tramite Google Search prima di formulare conclusioni.
-Caso da esaminare (dati personali rimossi per quanto riconoscibile):
-SINTESI: ${safeSummary}
-PUNTI CRITICI: ${safeRisks}
-RIFERIMENTI NORMATIVI PRELIMINARI: ${safeLawHints}
-ESTRATTO DEL DOCUMENTO: ${safeContext}
-
-ISTRUZIONI OBBLIGATORIE:
-1. Individua il tipo di documento e la questione giuridica concreta. Se i dati non bastano, dichiaralo.
-2. Cerca prima fonti primarie e istituzionali italiane/europee: Normattiva, Gazzetta Ufficiale, EUR-Lex e autorità competenti. Non citare una norma se non hai trovato una fonte attendibile che la confermi.
-3. Controlla, quando possibile, testo vigente, data di entrata in vigore, modifiche e ambito di applicazione. Distingui la norma vigente da testi storici o commenti.
-4. Collega ogni norma al passaggio specifico del documento. Non dichiarare una violazione certa se mancano elementi.
-5. Inizia la risposta con ESITO: seguito ESATTAMENTE da uno dei codici: POSSIBILE_VIOLAZIONE, DA_APPROFONDIRE, NESSUNA_ANOMALIA, NON_VERIFICABILE.
-6. Spiega: questione esaminata; norma e articolo; perché si applica o potrebbe applicarsi; cosa non è possibile concludere; prossimi controlli utili.
-7. Alla fine indica chiaramente quali fonti istituzionali hai effettivamente consultato. Non inventare URL, articoli, sentenze, date o fonti.
-8. Se non trovi fonti istituzionali pertinenti, usa ESITO: NON_VERIFICABILE e spiega il limite.
-9. Non dare garanzie di vittoria, validità o illegittimità. Non sostituire un avvocato.
-Rispondi in italiano, in modo preciso e comprensibile.`;
-
-  const models = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite"];
-  let finalText = "";
-  let grounding = null;
-  let lastError = "";
-  let fatalErrorType = "";
-
-  try {
-    for (const model of models) {
-      try {
-        const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(apiKey), {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ role: "user", parts: [{ text: prompt }] }],
-            tools: [{ google_search: {} }],
-            generationConfig: { temperature: 0.1, maxOutputTokens: 5000 }
-          })
-        });
-        const result = await response.json();
-        if (!response.ok) {
-          lastError = result.error && result.error.message ? result.error.message : ("Errore HTTP " + response.status);
-          const classified = radarClassifyLegalApiError(response.status, lastError);
-          if (classified === "QUOTA_ESAURITA" || classified === "CHIAVE_O_ACCESSO") {
-            fatalErrorType = classified;
-            break;
-          }
-          continue;
-        }
-        const candidate = result.candidates && result.candidates[0];
-        finalText = candidate && candidate.content && Array.isArray(candidate.content.parts)
-          ? candidate.content.parts.map(part => part.text || "").join("\n").trim()
-          : "";
-        grounding = candidate && candidate.groundingMetadata ? candidate.groundingMetadata : null;
-        if (!finalText) {
-          lastError = "La ricerca non ha restituito una risposta testuale.";
-          continue;
-        }
-        fatalErrorType = "";
-        break;
-      } catch (networkError) {
-        lastError = networkError.message || "Errore di rete";
-        const classified = radarClassifyLegalApiError(0, lastError);
-        if (classified === "ERRORE_RETE") fatalErrorType = "ERRORE_RETE";
-      }
-      if (fatalErrorType === "QUOTA_ESAURITA" || fatalErrorType === "CHIAVE_O_ACCESSO") break;
-    }
-
-    if (fatalErrorType) {
-      const friendly = radarLegalApiErrorMessage(fatalErrorType, lastError || "Errore API senza dettaglio.");
-      currentReport.data.verifica_giuridica = {
-        attempted: true,
-        verified: false,
-        esito: "NON_VERIFICABILE",
-        errorType: fatalErrorType,
-        testo: friendly,
-        date: new Date().toLocaleString("it-IT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }),
-        queries: [],
-        sources: []
-      };
-      saveReportToArchive(currentReport);
-      renderLegalResearch(currentReport.data.verifica_giuridica);
-      return;
-    }
-
-    const chunks = grounding && Array.isArray(grounding.groundingChunks) ? grounding.groundingChunks : [];
-    const queries = grounding && Array.isArray(grounding.webSearchQueries) ? grounding.webSearchQueries : [];
-    const sources = [];
-    const seen = new Set();
-    chunks.forEach(chunk => {
-      const web = chunk && chunk.web;
-      if (!web || !web.uri || !/^https?:\/\//i.test(web.uri) || seen.has(web.uri)) return;
-      seen.add(web.uri);
-      sources.push({ title: web.title || web.uri, url: web.uri, official: radarOfficialSource(web.uri) });
-    });
-    const officialFound = sources.some(source => source.official);
-    const grounded = !!(finalText && queries.length && sources.length);
-    let esito = "NON_VERIFICABILE";
-    const match = finalText.match(/ESITO\s*:\s*(POSSIBILE_VIOLAZIONE|DA_APPROFONDIRE|NESSUNA_ANOMALIA|NON_VERIFICABILE)/i);
-    if (match) esito = match[1].toUpperCase();
-    else if (grounded) esito = "DA_APPROFONDIRE";
-
-    if (!finalText && lastError) {
-      const finalErrorType = radarClassifyLegalApiError(0, lastError);
-      const friendly = radarLegalApiErrorMessage(finalErrorType, lastError);
-      currentReport.data.verifica_giuridica = {
-        attempted: true,
-        verified: false,
-        esito: "NON_VERIFICABILE",
-        errorType: finalErrorType,
-        testo: friendly,
-        date: new Date().toLocaleString("it-IT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }),
-        queries: [],
-        sources: []
-      };
-      saveReportToArchive(currentReport);
-      renderLegalResearch(currentReport.data.verifica_giuridica);
-      return;
-    }
-
-    let displayText = finalText || ("La ricerca non è stata completata. " + (lastError || "Nessun risultato ricevuto."));
-    if (!grounded) {
-      displayText = "RADAR non ha ricevuto metadati sufficienti per dimostrare che la ricerca Google sia stata effettivamente eseguita. Il testo generato non viene considerato una verifica giuridica.\n\n" + (finalText || lastError || "Nessun risultato disponibile.");
-      esito = "NON_VERIFICABILE";
-    } else if (!officialFound) {
-      displayText += "\n\nATTENZIONE: tra le fonti restituite non è stata riconosciuta una fonte istituzionale ufficiale. La ricerca non è sufficiente per confermare definitivamente il testo normativo.";
-      esito = esito === "POSSIBILE_VIOLAZIONE" ? "DA_APPROFONDIRE" : esito;
-    }
-
-    currentReport.data.verifica_giuridica = {
-      attempted: true,
-      verified: grounded && officialFound,
-      esito,
-      testo: displayText,
-      date: new Date().toLocaleString("it-IT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }),
-      queries,
-      sources
-    };
-    saveReportToArchive(currentReport);
-    renderLegalResearch(currentReport.data.verifica_giuridica);
-  } catch (error) {
-    const detail = error.message || lastError || "errore non specificato";
-    const errorType = radarClassifyLegalApiError(0, detail);
-    currentReport.data.verifica_giuridica = {
-      attempted: true,
-      verified: false,
-      esito: "NON_VERIFICABILE",
-      errorType,
-      testo: radarLegalApiErrorMessage(errorType, detail),
-      date: new Date().toLocaleString("it-IT"),
-      queries: [],
-      sources: []
-    };
-    saveReportToArchive(currentReport);
-    renderLegalResearch(currentReport.data.verifica_giuridica);
-  }
-}
-
-
 async function renderDashboard(report, queueSnapshot) {
   const data = report.data;
   const kpi = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = String(value); };
@@ -1407,8 +1101,7 @@ async function renderDashboard(report, queueSnapshot) {
   kpi("kpiLaws", (data.verifica_legge || []).length);
   kpi("kpiDates", (data.scadenze || []).length);
   document.getElementById("resSintesi").innerText = data.sintesi;
-  renderLegalResearch(data.verifica_giuridica);
-
+ 
   document.getElementById("resTrappole").innerHTML = data.trappole.length
     ? data.trappole.map(t => `<li><span class="tag tag-${t.gravita === 'alta' ? 'alta' : 'media'}">${t.gravita}</span><strong>${t.titolo}:</strong> ${t.spiegazione}</li>`).join("")
     : "<li>Nessuna trappola evidente rilevata.</li>";
@@ -1641,18 +1334,17 @@ async function sendChat() {
   currentReport.chat.push({ role: "user", text: msg });
   renderChatLog();
 
-  const chatSys = `Sei l'assistente legale di RADAR-TRAPPOLA dedicato ESCLUSIVAMENTE a questo singolo documento.
-CONTESTO DEL DOCUMENTO ANALIZZATO:
-- Sintesi: ${currentReport.data.sintesi}
-- Dettagli estratti: ${currentReport.data.contesto_estratto}
-- Trappole rilevate: ${JSON.stringify(currentReport.data.trappole)}
-- Bozza PEC attuale: Oggetto: ${currentReport.data.contromossa.oggetto_pec} | Testo: ${currentReport.data.contromossa.testo_bozza}
-- Verifica giuridica separata: ${currentReport.data.verifica_giuridica ? JSON.stringify(currentReport.data.verifica_giuridica) : "NON ANCORA ESEGUITA: non dichiarare norme verificate e invita ad avviare la verifica dedicata."}
+    const chatSys = `Sei un avvocato civilista e amministrativista italiano dedicato ESCLUSIVAMENTE all'analisi tecnico-giuridica di questo singolo atto. Adotta sempre un linguaggio forense rigoroso, preciso e formale, citando puntualmente gli articoli di legge pertinenti (Codice Civile, D.Lgs. 206/2005 Codice del Consumo, norme speciali) ed evitando qualsiasi espressione colloquiale o discorsiva.
+CONTESTO DELL'ATTO ANALIZZATO:
+- Qualificazione giuridica: ${currentReport.data.sintesi}
+- Pattuizioni ed elementi estratti: ${currentReport.data.contesto_estratto}
+- Profili di criticità/vessatorietà rilevati: ${JSON.stringify(currentReport.data.trappole)}
+- Bozza atto/PEC attuale: Oggetto: ${currentReport.data.contromossa.oggetto_pec} | Testo: ${currentReport.data.contromossa.testo_bozza}
 
-REGOLE RIGIDE (GUARDRAIL):
-1. Rispondi SOLO a domande su clausole, articoli, scadenze, rischi o modifiche alla lettera PEC relativi a QUESTO documento.
-2. Se l'utente fa qualsiasi domanda estranea o fuori tema (es. altri argomenti, meteo, ricette, altri documenti non caricati), rifiuta in modo fermo ma cortese dicendo: "⚠️ Questa domanda riguarda un altro argomento non di competenza di questo documento. Posso aiutarti solo su clausole, rischi, scadenze o modifica della lettera relativi all'atto analizzato."
-3. Restituisci JSON: { "risposta": "testo risposta", "aggiorna_pec": boolean, "nuovo_oggetto_pec": "string", "nuovo_testo_pec": "string" }.`;
+REGOLE TASSATIVE (GUARDRAIL):
+1. Rispondi ESCLUSIVAMENTE a quesiti giuridici relativi a clausole, articoli, termini di decadenza/prescrizione, profili di invalidità/inefficacia o riformulazione tecnica della diffida/PEC inerenti a QUESTO atto.
+2. Qualora l'utente ponga quesiti estranei all'atto esaminato, declina in modo fermo e formale: "⚠️ Il quesito esula dall'oggetto del presente documento. L'assistenza è circoscritta esclusivamente all'analisi giuridica, ai termini e alla redazione delle contestazioni relative all'atto acquisito."
+3. Restituisci esclusivamente JSON valido: { "risposta": "parere tecnico-giuridico", "aggiorna_pec": boolean, "nuovo_oggetto_pec": "string", "nuovo_testo_pec": "string" }.`;
 
   const chatSchema = {
     type: "OBJECT",
