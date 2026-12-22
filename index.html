@@ -1331,8 +1331,7 @@ async function sendChat() {
   if (!apiKey) return alert("Imposta prima la Gemini API Key.");
 
   input.value = "";
-  const errIt = /high demand|503|overloaded|quota|429/i.test(e.message) ? "I server AI sono momentaneamente sovraccarichi. Riprova tra qualche secondo." : e.message;
-currentReport.chat.push({ role: "ai", text: "⚠️ " + errIt });
+ currentReport.chat.push({ role: "user", text: msg });
 
   renderChatLog();
 
@@ -1394,7 +1393,8 @@ REGOLE TASSATIVE (GUARDRAIL):
     renderChatLog();
   } catch (e) {
     const errIt = /high demand|503|overloaded|quota|429/i.test(e.message) ? "I server AI sono momentaneamente sovraccarichi. Riprova tra qualche secondo." : e.message;
-currentReport.chat.push({ role: "ai", text: "⚠️ " + errIt });
+    currentReport.chat.push({ role: "ai", text: "⚠️ " + errIt });
+
 
     renderChatLog();
   }
