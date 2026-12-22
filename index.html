@@ -1055,12 +1055,17 @@ async function startAnalysis() {
     for (const m of models) {
       try {
         document.getElementById("loaderSub").innerText = "Analisi del documento e protezione dei dati personali (" + m + ")...";
-        const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + m + ":generateContent?key=" + encodeURIComponent(apiKey), {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
+              const ctrl = new AbortController();
+      const tId = setTimeout(() => ctrl.abort(), 25000);
+      const res = await fetch("https://googleapis.com" + m + ":generateContent?key=" + encodeURIComponent(apiKey), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: ctrl.signal,
+        body: JSON.stringify(payload)
+      });
+      clearTimeout(tId);
+      const data = await res.json();
+
         if (!res.ok) {
           lastErr = data.error && data.error.message ? data.error.message : ("Errore HTTP " + res.status);
           continue;
