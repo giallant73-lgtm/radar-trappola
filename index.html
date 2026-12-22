@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>RADAR-TRAPPOLA | Analisi Legale Documenti · V24</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card-border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --primary: #f43f5e;
+    --primary-hover: #e11d48;
+    --secondary: #4f46e5;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 14px; max-width: 720px; margin: 0 auto; line-height: 1.5; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; margin-bottom: 14px; }
+  .brand { font-weight: 800; font-size: 1.05rem; letter-spacing: 0.4px; display: flex; align-items: center; gap: 8px; }
+  .badge { background: #334155; color: #38bdf8; font-size: 0.72rem; padding: 2px 7px; border-radius: 6px; font-weight: 700; }
+  .header-actions { display: flex; gap: 8px; }
+  .icon-btn { background: #334155; color: var(--text); border: none; padding: 8px 11px; border-radius: 10px; font-weight: 600; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+  .icon-btn:active { transform: scale(0.97); }
+
+  .card { background: var(--card); border: 1px solid var(--card-border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  .api-box { display: none; border-color: #f59e0b; }
+  .api-box.open { display: block; }
+  .api-row { display: flex; gap: 8px; margin-top: 8px; }
+  input[type="password"], input[type="text"] { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 0.9rem; }
+  .btn { border: none; border-radius: 12px; padding: 13px 16px; font-weight: 700; font-size: 0.95rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: 0.15s; width: 100%; }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-secondary { background: var(--secondary); color: #fff; }
+  .btn-success { background: var(--success); color: #064e3b; }
+  .btn-dark { background: #334155; color: #fff; width: auto; padding: 8px 12px; font-size: 0.82rem; }
+  .btn-sm { padding: 8px 12px; font-size: 0.84rem; width: auto; }
+
+  .hero-tag { color: #38bdf8; font-size: 0.75rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+  h1 { font-size: 1.5rem; font-weight: 900; margin-bottom: 6px; line-height: 1.2; }
+  .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 12px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+  .pill { background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); font-size: 0.78rem; padding: 4px 9px; border-radius: 20px; font-weight: 600; }
+
+  .grid-types { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+  .type-item { background: #0f172a; border: 1px solid #334155; border-radius: 11px; padding: 10px; font-size: 0.82rem; display: flex; align-items: flex-start; gap: 8px; }
+  .type-item strong { display: block; color: #f8fafc; font-size: 0.86rem; }
+  .type-item span { color: var(--muted); font-size: 0.76rem; }
+
+  .queue-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .thumb { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid #475569; aspect-ratio: 3/4; background: #0f172a; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb-num { position: absolute; bottom: 4px; left: 4px; background: rgba(15,23,42,0.85); color: #fff; font-size: 0.7rem; padding: 2px 6px; border-radius: 5px; font-weight: 700; }
+  .thumb-del { position: absolute; top: 4px; right: 4px; background: rgba(239,68,68,0.92); color: #fff; border: none; width: 22px; height: 22px; border-radius: 50%; font-weight: 800; font-size: 0.75rem; cursor: pointer; }
+
+  .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .status-bar { margin-top: 12px; padding: 9px 12px; border-radius: 10px; background: #0f172a; border: 1px solid #334155; font-size: 0.82rem; color: #cbd5e1; }
+  .status-bar.err { border-color: var(--danger); color: #fca5a5; background: rgba(239,68,68,0.12); }
+  .status-bar.ok { border-color: var(--success); color: #6ee7b7; }
+
+  .loader { display: none; text-align: center; padding: 28px 16px; }
+  .loader.active { display: block; }
+  .spinner { width: 42px; height: 42px; border: 4px solid #334155; border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 12px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Dashboard */
+  .view { display: none; }
+  .view.active { display: block; }
+  .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+  .kpi { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 10px; text-align: center; }
+  .kpi-val { font-size: 1.35rem; font-weight: 900; }
+  .kpi-lbl { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+
+  .stars-box { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border: 1px solid #475569; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+  .stars-score { font-size: 1.35rem; color: #fbbf24; font-weight: 900; letter-spacing: 1px; }
+  .star-dim { display: flex; justify-content: space-between; font-size: 0.83rem; padding: 5px 0; border-bottom: 1px solid #1e293b; }
+
+  .sec-title { font-size: 1.05rem; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; gap: 7px; }
+  .risk-item { background: rgba(239,68,68,0.1); border-left: 4px solid var(--danger); padding: 11px 12px; border-radius: 10px; margin-bottom: 9px; }
+  .risk-item strong { color: #fca5a5; display: block; margin-bottom: 3px; font-size: 0.92rem; }
+  .risk-item p { font-size: 0.86rem; color: #e2e8f0; }
+
+  .law-item { background: rgba(79,70,229,0.12); border-left: 4px solid #818cf8; padding: 11px 12px; border-radius: 10px; margin-bottom: 9px; }
+  .law-item strong { color: #c7d2fe; display: block; margin-bottom: 3px; font-size: 0.9rem; }
+  .law-item p { font-size: 0.85rem; color: #e2e8f0; }
+
+  .deadline-item { background: rgba(245,158,11,0.12); border-left: 4px solid var(--warning); padding: 11px 12px; border-radius: 10px; margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+
+  .gdpr-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 10px; }
+  .gdpr-page { background: #0f172a; padding: 10px; border-radius: 12px; border: 1px solid #334155; }
+  .gdpr-page canvas { width: 100%; height: auto; border-radius: 8px; display: block; margin-bottom: 8px; }
+
+  .pec-box { width: 100%; min-height: 170px; background: #0f172a; color: #f8fafc; border: 1px solid #475569; border-radius: 12px; padding: 12px; font-size: 0.86rem; line-height: 1.5; resize: vertical; margin-bottom: 10px; }
+
+  .chat-log { max-height: 280px; overflow-y: auto; background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 10px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .msg { padding: 9px 12px; border-radius: 11px; font-size: 0.86rem; max-width: 90%; white-space: pre-wrap; }
+  .msg.user { background: var(--secondary); color: #fff; align-self: flex-end; }
+  .msg.ai { background: #1e293b; border: 1px solid #334155; color: #f1f5f9; align-self: flex-start; }
+  .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .chip { background: #334155; color: #e2e8f0; border: none; padding: 6px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+  .chat-input-row { display: flex; gap: 8px; }
+
+  .archive-item { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">🛡 RADAR-TRAPPOLA <span class="badge">V24 · SOLO LEGALE</span></div>
+  <div class="header-actions">
+    <button class="icon-btn" onclick="openArchive()">📂 Archivio (<span id="archCount">0</span>)</button>
+    <button class="icon-btn" onclick="toggleApiBox()">⚙</button>
+  </div>
+</header>
+
+<div id="apiBox" class="card api-box">
+  <div style="font-weight:700; font-size:0.9rem;">🔑 Chiave API Google Gemini (salvata solo sul tuo dispositivo)</div>
+  <div style="font-size:0.8rem; color:var(--muted); margin-top:3px;">Usa esclusivamente l'analisi diretta del documento (nessuna ricerca web a pagamento attivata).</div>
+  <div class="api-row">
+    <input type="password" id="apiKeyInput" placeholder="Incolla qui la tua chiave AIzaSy...">
+    <button class="btn btn-success btn-sm" onclick="saveApiKey()">Salva</button>
+  </div>
+</div>
+
+<!-- HOME VIEW -->
+<div id="homeView" class="view active">
+  <div class="card">
+    <div class="hero-tag">⌁ ANALISI TECNICO-GIURIDICA DOCUMENTALE</div>
+    <h1>NON FIRMARE AL BUIO.</h1>
+    <p class="subtitle">Fotografa o carica un documento. RADAR lo esamina con rigorosa ottica legale italiana: evidenzia clausole vessatorie, vizi formali, penali, decadenze e oscura i dati personali.</p>
+    <div class="pills">
+      <span class="pill">✓ Rigore Legale Italiano</span>
+      <span class="pill">✓ Zero Funzioni a Pagamento</span>
+      <span class="pill">✓ Oscuramento GDPR + PDF</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="queue-header">
+      <strong style="font-size:0.95rem;">📋 Pagine acquisite: <span id="pageCount">0</span></strong>
+      <button class="btn-dark" onclick="clearQueue()" id="clearBtn" style="display:none;">🗑 Svuota tutto</button>
+    </div>
+
+    <div id="thumbsContainer" class="thumbs"></div>
+    <div id="emptyHint" style="text-align:center; color:var(--muted); font-size:0.85rem; padding:12px 0;">
+      Nessuna pagina ancora inserita. Scatta una foto o allega immagini / PDF.
+    </div>
+
+    <button id="analyzeBtn" class="btn btn-success" onclick="startAnalysis()" style="margin-bottom:10px;" disabled>
+      ⚖ ANALIZZA DOCUMENTO (<span id="analyzeCount">0</span>)
+    </button>
+
+    <div class="upload-grid">
+      <button class="btn btn-primary" onclick="triggerInput('camInput')">📸 SCATTA FOTO</button>
+      <button class="btn btn-secondary" onclick="triggerInput('fileInput')">＋ ALLEGA FOTO / PDF</button>
+    </div>
+
+    <div id="inputHolder" style="position:fixed; left:-9999px; top:-9999px;">
+      <input type="file" id="camInput" accept="image/*" capture="environment" onchange="handleFiles(this)">
+      <input type="file" id="fileInput" accept="image/*,.pdf,application/pdf" multiple onchange="handleFiles(this)">
+    </div>
+
+    <div id="statusBar" class="status-bar">Pronto. Fotografa una pagina alla volta oppure carica immagini / PDF multipagina.</div>
+  </div>
+
+  <div class="card">
+    <div style="font-size:0.82rem; font-weight:800; color:#38bdf8; text-transform:uppercase; letter-spacing:0.6px;">Ambiti di verifica legale</div>
+    <div class="grid-types">
+      <div class="type-item"><div>📝</div><div><strong>Contratti & Utenze</strong><span>Vessatorietà ex art. 1341 c.c., recesso, tacito rinnovo</span></div></div>
+      <div class="type-item"><div>🚗</div><div><strong>Multe & Verbali</strong><span>Termini notifica art. 201 CdS, vizi di motivazione</span></div></div>
+      <div class="type-item"><div>💶</div><div><strong>Finanziamenti</strong><span>TAEG, costi occulti, estinzione anticipata TUB</span></div></div>
+      <div class="type-item"><div>🏠</div><div><strong>Locazioni & Diffide</strong><span>L. 431/98, depositi, messa in mora e decadenze</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- LOADER VIEW -->
+<div id="loaderView" class="view">
+  <div class="card loader active">
+    <div class="spinner"></div>
+    <h3 id="loaderTitle">Esame giuridico in corso...</h3>
+    <p id="loaderSub" style="color:var(--muted); font-size:0.88rem; margin-top:6px;">Analisi delle clausole, verifica normativa italiana e mappatura dati personali GDPR.</p>
+  </div>
+</div>
+
+<!-- ARCHIVE VIEW -->
+<div id="archiveView" class="view">
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h2>📂 Analisi salvate</h2>
+      <button class="btn-dark" onclick="showView('homeView')">← Indietro</button>
+    </div>
+    <div id="archiveList"></div>
+  </div>
+</div>
+
+<!-- REPORT VIEW -->
+<div id="reportView" class="view">
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+      <h2 style="font-size:1.15rem;">⚖ Parere Tecnico-Legale RADAR</h2>
+      <div style="display:flex; gap:6px;">
+        <button class="btn-dark" onclick="openArchive()">📂</button>
+        <button class="btn-dark" onclick="resetToHome()">🔄 Nuovo</button>
+      </div>
+    </div>
+
+    <div id="docTitleBadge" style="font-weight:800; color:#38bdf8; font-size:0.95rem; margin-bottom:8px;"></div>
+
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-val" id="kpiRisks" style="color:var(--danger);">0</div><div class="kpi-lbl">Criticità</div></div>
+      <div class="kpi"><div class="kpi-val" id="kpiLaws" style="color:#818cf8;">0</div><div class="kpi-lbl">Norme</div></div>
+      <div class="kpi"><div class="kpi-val" id="kpiDeadlines" style="color:var(--warning);">0</div><div class="kpi-lbl">Scadenze</div></div>
+    </div>
+
+    <div class="stars-box">
+      <div style="font-size:0.75rem; font-weight:800; color:var(--muted); text-transform:uppercase;">Valutazione di Conformità Giuridica</div>
+      <div class="stars-score" id="starsDisplay">★★★★★</div>
+      <div id="starsSummary" style="font-size:0.85rem; color:#e2e8f0; margin:4px 0 8px;"></div>
+      <div id="starsBreakdown"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">📋 Inquadramento Giuridico dell'Atto</div>
+    <div id="summaryText" style="font-size:0.9rem; color:#e2e8f0; white-space:pre-line;"></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">🔴 Criticità, Clausole Vessatorie e Profili di Rischio</div>
+    <div id="risksList"></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">⚖ Normativa Italiana Applicabile e Giurisprudenza Consolidata</div>
+    <div id="lawsList"></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">🟡 Termini Perentori, Scadenze e Decadenze</div>
+    <div id="deadlinesList"></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">🕶 Oscuramento Dati Personali (Art. 5 GDPR)</div>
+    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">Dati identificativi oscurati automaticamente prima dell'eventuale inoltro a terzi.</p>
+    <button class="btn btn-success" onclick="downloadAllCensoredPDF()" style="margin-bottom:12px;">📄 Scarica Fascicolo Censurato (PDF Unico)</button>
+    <div id="gdprContainer" class="gdpr-grid"></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">✉ Bozza Atto Stragiudiziale / Diffida / PEC</div>
+    <textarea id="pecTextarea" class="pec-box"></textarea>
+    <button class="btn btn-secondary" onclick="copyPec()">📋 Copia Testo PEC / Raccomandata</button>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">💬 Consulente Legale Dedicato all'Atto</div>
+    <p style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Poni quesiti tecnici su articoli, eccezioni sollevabili o chiedi di riformulare la bozza PEC (argomenti estranei all'atto non sono ammessi).</p>
+    <div id="chatLog" class="chat-log"></div>
+    <div class="quick-chips">
+      <button class="chip" onclick="sendQuickChat('Analizza nel dettaglio la nullità o inefficacia delle clausole critiche rilevate.')">🔍 Approfondisci nullità</button>
+      <button class="chip" onclick="sendQuickChat('Riscrivi la bozza PEC con tono di formale diffida e messa in mora ex art. 1219 c.c.')">⚡ Tono diffida formale</button>
+      <button class="chip" onclick="sendQuickChat('Quali prove documentali devo allegare per tutelarmi in caso di contestazione?')">📑 Prove da allegare</button>
+    </div>
+    <div class="chat-input-row">
+      <input type="text" id="chatInput" placeholder="Chiedi chiarimenti legali sull'atto o modifica la PEC..." onkeydown="if(event.key==='Enter') sendChat()">
+      <button class="btn btn-primary btn-sm" onclick="sendChat()">Invia</button>
+    </div>
+  </div>
+
+  <button class="btn btn-dark" style="width:100%; margin-bottom:24px;" onclick="resetToHome()">← Analizza un altro documento</button>
+</div>
+
+<script>
+  if (window.pdfjsLib) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+
+  // Genera icona scudo integrata
+  (function generateIcon() {
+    try {
+      const c = document.createElement('canvas');
+      c.width = 192; c.height = 192;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 192, 192);
+      g.addColorStop(0, '#f43f5e'); g.addColorStop(0.5, '#4f46e5'); g.addColorStop(1, '#10b981');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.roundRect(0, 0, 192, 192, 42); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(96, 34); ctx.lineTo(148, 54); ctx.lineTo(148, 98);
+      ctx.quadraticCurveTo(148, 138, 96, 160);
+      ctx.quadraticCurveTo(44, 138, 44, 98);
+      ctx.lineTo(44, 54); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#10b981'; ctx.lineWidth = 14; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(72, 98); ctx.lineTo(90, 116); ctx.lineTo(124, 78); ctx.stroke();
+      const url = c.toDataURL('image/png');
+      ['icon', 'apple-touch-icon'].forEach(rel => {
+        const l = document.createElement('link'); l.rel = rel; l.href = url; document.head.appendChild(l);
+      });
+    } catch(e) {}
+  })();
+
+  let pagesQueue = []; // { dataUrl, base64, mimeType, label }
+  let currentReport = null;
+  let censoredCanvases = [];
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const savedKey = localStorage.getItem('radar_gemini_key') || '';
+    document.getElementById('apiKeyInput').value = savedKey;
+    if (!savedKey) document.getElementById('apiBox').classList.add('open');
+    updateArchiveBadge();
+  });
+
+  function toggleApiBox() {
+    document.getElementById('apiBox').classList.toggle('open');
+  }
+
+  function saveApiKey() {
+    const val = document.getElementById('apiKeyInput').value.trim();
+    if (!val) return alert('Inserisci una chiave API valida.');
+    localStorage.setItem('radar_gemini_key', val);
+    document.getElementById('apiBox').classList.remove('open');
+    setStatus('✓ Chiave API salvata correttamente sul dispositivo.', 'ok');
+  }
+
+  function setStatus(msg, type = '') {
+    const sb = document.getElementById('statusBar');
+    sb.textContent = msg;
+    sb.className = 'status-bar' + (type ? ' ' + type : '');
+  }
+
+  function showView(id) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function triggerInput(id) {
+    const el = document.getElementById(id);
+    if (el) {
+      el.value = '';
+      el.click();
+    }
+  }
+
+  async function handleFiles(input) {
+    const files = Array.from(input.files || []);
+    if (!files.length) return;
+    setStatus(`⏳ Acquisizione di ${files.length} file in corso...`);
+
+    for (const file of files) {
+      try {
+        if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+          await processPdfFile(file);
+        } else {
+          const imgObj = await processImageFile(file);
+          pagesQueue.push(imgObj);
+        }
+      } catch (err) {
+        console.error(err);
+        setStatus(`⚠ Errore lettura file ${file.name}: ${err.message}`, 'err');
+      }
+    }
+
+    input.value = '';
+    renderQueue();
+    if (pagesQueue.length > 0) {
+      setStatus(`✓ Pronte ${pagesQueue.length} pagine. Puoi scattarne altre o avviare l'analisi.`, 'ok');
+    }
+  }
+
+  function processImageFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const rawDataUrl = e.target.result;
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const maxSide = 1600;
+            let w = img.width, h = img.height;
+            if (w > maxSide || h > maxSide) {
+              if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
+              else { w = Math.round(w * maxSide / h); h = maxSide; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const compressed = canvas.toDataURL('image/jpeg', 0.85);
+            resolve({
+              dataUrl: compressed,
+              base64: compressed.split(',')[1],
+              mimeType: 'image/jpeg',
+              label: file.name || 'Foto'
+            });
+          } catch (canvasErr) {
+            resolve({
+              dataUrl: rawDataUrl,
+              base64: rawDataUrl.split(',')[1],
+              mimeType: file.type || 'image/jpeg',
+              label: file.name || 'Foto'
+            });
+          }
+        };
+        img.onerror = () => {
+          resolve({
+            dataUrl: rawDataUrl,
+            base64: rawDataUrl.split(',')[1],
+            mimeType: file.type || 'image/jpeg',
+            label: file.name || 'Foto'
+          });
+        };
+        img.src = rawDataUrl;
+      };
+      reader.onerror = () => reject(new Error('Impossibile leggere il file immagine'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function processPdfFile(file) {
+    if (!window.pdfjsLib) throw new Error('Libreria PDF non caricata');
+    const arrayBuffer = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+    const total = Math.min(pdf.numPages, 20);
+    for (let i = 1; i <= total; i++) {
+      setStatus(`⏳ Conversione pagina PDF ${i} di ${total}...`);
+      const page = await pdf.getPage(i);
+      const viewport = page.getViewport({ scale: 1.8 });
+      const canvas = document.createElement('canvas');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      const ctx = canvas.getContext('2d');
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+      pagesQueue.push({
+        dataUrl,
+        base64: dataUrl.split(',')[1],
+        mimeType: 'image/jpeg',
+        label: `${file.name} (Pag. ${i})`
+      });
+    }
+  }
+
+  function renderQueue() {
+    const count = pagesQueue.length;
+    document.getElementById('pageCount').textContent = count;
+    document.getElementById('analyzeCount').textContent = count;
+    document.getElementById('analyzeBtn').disabled = count === 0;
+    document.getElementById('clearBtn').style.display = count > 0 ? 'inline-flex' : 'none';
+    document.getElementById('emptyHint').style.display = count === 0 ? 'block' : 'none';
+
+    const container = document.getElementById('thumbsContainer');
+    container.innerHTML = '';
+    pagesQueue.forEach((p, idx) => {
+      const div = document.createElement('div');
+      div.className = 'thumb';
+      div.innerHTML = `
+        <img src="${p.dataUrl}" alt="Pag ${idx+1}">
+        <span class="thumb-num">Pag. ${idx+1}</span>
+        <button class="thumb-del" onclick="removePage(${idx})">✕</button>
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  function removePage(idx) {
+    pagesQueue.splice(idx, 1);
+    renderQueue();
+    setStatus(pagesQueue.length ? `✓ Rimaste ${pagesQueue.length} pagine in coda.` : 'Coda svuotata.');
+  }
+
+  function clearQueue() {
+    pagesQueue = [];
+    renderQueue();
+    setStatus('Coda svuotata. Pronto per un nuovo documento.');
+  }
+
+  function resetToHome() {
+    clearQueue();
+    currentReport = null;
+    showView('homeView');
+  }
+
+  async function callGeminiDirect(apiKey, parts, isJson = true) {
+    // Modelli standard senza strumenti di grounding/Google Search (zero costi extra)
+    const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+    let lastError = null;
+
+    for (const model of models) {
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const body = {
+          contents: [{ role: 'user', parts }],
+          generationConfig: {
+            temperature: 0.15
+          }
+        };
+        if (isJson) {
+          body.generationConfig.responseMimeType = 'application/json';
+        }
+
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          lastError = data?.error?.message || `Errore HTTP ${res.status}`;
+          continue;
+        }
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) {
+          lastError = 'Risposta vuota dal modello';
+          continue;
+        }
+        return text;
+      } catch (e) {
+        lastError = e.message;
+      }
+    }
+    throw new Error(lastError || 'Impossibile contattare Gemini API');
+  }
+
+  async function startAnalysis() {
+    // Fallback lettura diretta dagli input nel DOM qualora onchange non avesse popolato pagesQueue
+    if (pagesQueue.length === 0) {
+      const domFiles = [
+        ...Array.from(document.getElementById('camInput').files || []),
+        ...Array.from(document.getElementById('fileInput').files || [])
+      ];
+      for (const f of domFiles) {
+        if (f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')) await processPdfFile(f);
+        else pagesQueue.push(await processImageFile(f));
+      }
+      renderQueue();
+    }
+
+    if (pagesQueue.length === 0) {
+      setStatus('⚠ Nessuna pagina acquisita. Carica prima almeno una foto o un PDF.', 'err');
+      return;
+    }
+
+    const apiKey = (localStorage.getItem('radar_gemini_key') || document.getElementById('apiKeyInput').value).trim();
+    if (!apiKey) {
+      document.getElementById('apiBox').classList.add('open');
+      setStatus('⚠ Inserisci la tua Chiave API Google Gemini prima di avviare l'analisi.', 'err');
+      return;
+    }
+
+    showView('loaderView');
+    document.getElementById('loaderTitle').textContent = `Esame giuridico su ${pagesQueue.length} ${pagesQueue.length === 1 ? 'pagina' : 'pagine'}...`;
+
+    const legalPrompt = `Agisci come un giurista ed esperto di diritto civile, amministrativo e dei consumatori italiano (avvocato cassazionista).
+Adotta un registro strettamente tecnico-giuridico, formale, rigoroso, distaccato e analitico: evita qualsiasi tono colloquiale, empatico, paternalistico o conversazionale. Non usare formule amichevoli né preamboli superflui.
+
+Esamina l'intero fascicolo composto da ${pagesQueue.length} pagine in ordine sequenziale, incrociando anche eventuali contraddizioni tra clausole di pagine differenti.
+Basati ESCLUSIVAMENTE sul testo del documento e sulla tua conoscenza consolidata dell'ordinamento giuridico italiano (Codice Civile, Codice del Consumo D.Lgs. 206/2005, Codice della Strada D.Lgs. 285/1992, L. 241/1990, L. 431/1998, TUB D.Lgs. 385/1993, Reg. UE 2016/679 GDPR). Non effettuare né simulare ricerche web esterne.
+
+Restituisci esclusivamente un oggetto JSON valido con questa esatta struttura:
+{
+  "titolo_atto": "Qualificazione giuridica sintetica dell'atto (es. Contratto di locazione ad uso abitativo / Verbale di accertamento violazione CdS)",
+  "valutazione_stelle": 3,
+  "giudizio_sintetico_stelle": "Giudizio tecnico sintetico sulla tenuta giuridica ed equilibrio sinallagmatico dell'atto (1-5 stelle)",
+  "dimensioni_valutazione": [
+    {"voce": "Equilibrio contrattuale / Legittimità", "voto": 3, "nota": "Motivazione tecnica concisa"},
+    {"voce": "Trasparenza e chiarezza clausole", "voto": 3, "nota": "Motivazione tecnica concisa"},
+    {"voce": "Tutela recesso e penali", "voto": 2, "nota": "Motivazione tecnica concisa"}
+  ],
+  "inquadramento_giuridico": "Esposizione tecnica, oggettiva e strutturata della natura dell'atto, delle parti coinvolte, delle obbligazioni principali e degli effetti giuridici prodotti.",
+  "criticita_legali": [
+    {
+      "titolo": "Qualificazione tecnica del vizio o della clausola (es. Clausola vessatoria priva di doppia sottoscrizione ex art. 1341, comma 2, c.c.)",
+      "spiegazione": "Analisi giuridica puntuale con indicazione della pagina/articolo e delle conseguenze (nullità parziale, inefficacia, annullabilità, squilibrio significativo)."
+    }
+  ],
+  "normativa_applicabile": [
+    {
+      "norma": "Riferimento normativo esatto (es. Art. 33 e 36 D.Lgs. 206/2005 - Codice del Consumo)",
+      "applicazione": "Spiegazione tecnica di come la norma incide sulle specifiche pattuizioni o sul provvedimento esaminato."
+    }
+  ],
+  "scadenze": [
+    {
+      "descrizione": "Adempimento o termine di decadenza/impugnazione",
+      "data_iso": "YYYY-MM-DD oppure null se non determinabile con certezza dal testo",
+      "termine_testuale": "Indicazione esatta del termine (es. 60 giorni dalla notifica ex art. 204-bis CdS)"
+    }
+  ],
+  "bozza_pec": "Testo formale completo di diffida, contestazione, esercizio del diritto di recesso o istanza in autotutela redatto in linguaggio forense/amministrativo italiano, completo di oggetto, riferimenti normativi, intimazione e formula di chiusura con riserva di ogni diritto.",
+  "riepilogo_contesto_chat": "Sintesi tecnica dettagliata di tutti i dati, importi, date, articoli e clausole del documento utile per rispondere a successivi quesiti giuridici sull'atto.",
+  "gdpr_boxes": [
+    {
+      "page_index": 0,
+      "boxes": [
+        {"ymin": 100, "xmin": 150, "ymax": 130, "xmax": 450, "tipo": "Nominativo / Codice Fiscale / Indirizzo / IBAN / Firma"}
+      ]
+    }
+  ]
+}
+
+Nota per gdpr_boxes: indica per ciascuna pagina (page_index da 0 a ${pagesQueue.length - 1}) le coordinate normalizzate [0-1000] di tutti i dati personali identificativi (nomi, cognomi, codici fiscali, partite IVA, indirizzi fisici, targhe, IBAN, numeri di telefono, email, firme autografe) da oscurare ai sensi dell'art. 5 GDPR.`;
+
+    const parts = [{ text: legalPrompt }];
+    pagesQueue.forEach((p, i) => {
+      parts.push({ text: `--- PAGINA ${i + 1} ---` });
+      parts.push({ inlineData: { mimeType: p.mimeType, data: p.base64 } });
+    });
+
+    try {
+      const rawJson = await callGeminiDirect(apiKey, parts, true);
+      const cleaned = rawJson.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+      const parsed = JSON.parse(cleaned);
+
+      currentReport = {
+        id: Date.now(),
+        date: new Date().toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+        data: parsed,
+        chatHistory: []
+      };
+
+      await renderReport(currentReport, pagesQueue);
+      saveToArchive(currentReport);
+      showView('reportView');
+    } catch (err) {
+      console.error(err);
+      showView('homeView');
+      setStatus(`❌ Errore durante l'analisi: ${err.message}`, 'err');
+    }
+  }
+
+  async function renderReport(reportObj, sourcePages = []) {
+    const d = reportObj.data;
+    document.getElementById('docTitleBadge').textContent = d.titolo_atto || 'Documento esaminato';
+
+    const risks = Array.isArray(d.criticita_legali) ? d.criticita_legali : [];
+    const laws = Array.isArray(d.normativa_applicabile) ? d.normativa_applicabile : [];
+    const deadlines = Array.isArray(d.scadenze) ? d.scadenze : [];
+
+    document.getElementById('kpiRisks').textContent = risks.length;
+    document.getElementById('kpiLaws').textContent = laws.length;
+    document.getElementById('kpiDeadlines').textContent = deadlines.length;
+
+    const starsNum = Math.max(1, Math.min(5, Number(d.valutazione_stelle) || 3));
+    document.getElementById('starsDisplay').textContent = '★'.repeat(starsNum) + '☆'.repeat(5 - starsNum);
+    document.getElementById('starsSummary').textContent = d.giudizio_sintetico_stelle || '';
+
+    const breakdownEl = document.getElementById('starsBreakdown');
+    breakdownEl.innerHTML = '';
+    (d.dimensioni_valutazione || []).forEach(dim => {
+      const v = Math.max(1, Math.min(5, Number(dim.voto) || 3));
+      const row = document.createElement('div');
+      row.className = 'star-dim';
+      row.innerHTML = `<span><strong>${escapeHtml(dim.voce)}</strong>: ${escapeHtml(dim.nota)}</span><span style="color:#fbbf24; white-space:nowrap;">${'★'.repeat(v)}${'☆'.repeat(5-v)}</span>`;
+      breakdownEl.appendChild(row);
+    });
+
+    document.getElementById('summaryText').textContent = d.inquadramento_giuridico || '';
+
+    const risksEl = document.getElementById('risksList');
+    risksEl.innerHTML = risks.length ? '' : '<p style="color:var(--muted); font-size:0.86rem;">Nessuna criticità o clausola vessatoria rilevante individuata.</p>';
+    risks.forEach(r => {
+      const div = document.createElement('div');
+      div.className = 'risk-item';
+      div.innerHTML = `<strong>${escapeHtml(r.titolo)}</strong><p>${escapeHtml(r.spiegazione)}</p>`;
+      risksEl.appendChild(div);
+    });
+
+    const lawsEl = document.getElementById('lawsList');
+    lawsEl.innerHTML = laws.length ? '' : '<p style="color:var(--muted); font-size:0.86rem;">Nessun riferimento normativo specifico estratto.</p>';
+    laws.forEach(l => {
+      const div = document.createElement('div');
+      div.className = 'law-item';
+      div.innerHTML = `<strong>${escapeHtml(l.norma)}</strong><p>${escapeHtml(l.applicazione)}</p>`;
+      lawsEl.appendChild(div);
+    });
+
+    const deadEl = document.getElementById('deadlinesList');
+    deadEl.innerHTML = deadlines.length ? '' : '<p style="color:var(--muted); font-size:0.86rem;">Nessun termine perentorio o decadenza esplicita rilevata.</p>';
+    deadlines.forEach(dl => {
+      const div = document.createElement('div');
+      div.className = 'deadline-item';
+      const dateStr = dl.data_iso && dl.data_iso !== 'null' ? dl.data_iso : '';
+      div.innerHTML = `
+        <div>
+          <strong style="font-size:0.88rem; color:#fde68a; display:block;">${escapeHtml(dl.descrizione)}</strong>
+          <span style="font-size:0.8rem; color:#e2e8f0;">${escapeHtml(dl.termine_testuale || '')} ${dateStr ? '(' + escapeHtml(dateStr) + ')' : ''}</span>
+        </div>
+        ${dateStr ? `<button class="btn-dark" onclick="downloadIcs('${escapeHtml(dl.descrizione)}', '${dateStr}')">📅 .ICS</button>` : ''}
+      `;
+      deadEl.appendChild(div);
+    });
+
+    document.getElementById('pecTextarea').value = d.bozza_pec || '';
+
+    // Rendering GDPR Canvas
+    const gdprContainer = document.getElementById('gdprContainer');
+    gdprContainer.innerHTML = '';
+    censoredCanvases = [];
+
+    if (sourcePages.length > 0) {
+      const boxesByPage = {};
+      (d.gdpr_boxes || []).forEach(pb => {
+        boxesByPage[pb.page_index] = pb.boxes || [];
+      });
+
+      for (let i = 0; i < sourcePages.length; i++) {
+        const canvas = await buildCensoredCanvas(sourcePages[i].dataUrl, boxesByPage[i] || []);
+        censoredCanvases.push(canvas);
+        const wrap = document.createElement('div');
+        wrap.className = 'gdpr-page';
+        const dlBtn = document.createElement('button');
+        dlBtn.className = 'btn-dark';
+        dlBtn.textContent = `⬇ Scarica Pagina ${i+1} Censurata (PNG)`;
+        dlBtn.onclick = () => {
+          const a = document.createElement('a');
+          a.href = canvas.toDataURL('image/png');
+          a.download = `radar-gdpr-pag-${i+1}.png`;
+          a.click();
+        };
+        wrap.appendChild(canvas);
+        wrap.appendChild(dlBtn);
+        gdprContainer.appendChild(wrap);
+      }
+    } else {
+      gdprContainer.innerHTML = '<p style="color:var(--muted); font-size:0.83rem;">Referto riaperto dall'archivio: le immagini originali non sono conservate in memoria per tutela della riservatezza.</p>';
+    }
+
+    renderChatLog();
+  }
+
+  function buildCensoredCanvas(dataUrl, boxes) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = img.width;
+        c.height = img.height;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        ctx.fillStyle = '#000000';
+        boxes.forEach(b => {
+          const pad = 6;
+          const x = Math.max(0, (b.xmin / 1000) * c.width - pad);
+          const y = Math.max(0, (b.ymin / 1000) * c.height - pad);
+          const w = Math.min(c.width - x, ((b.xmax - b.xmin) / 1000) * c.width + pad * 2);
+          const h = Math.min(c.height - y, ((b.ymax - b.ymin) / 1000) * c.height + pad * 2);
+          if (w > 0 && h > 0) ctx.fillRect(x, y, w, h);
+        });
+        resolve(c);
+      };
+      img.src = dataUrl;
+    });
+  }
+
+  function downloadAllCensoredPDF() {
+    if (!censoredCanvases.length) {
+      alert('Nessuna immagine censurata disponibile per questa sessione.');
+      return;
+    }
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+    censoredCanvases.forEach((canvas, idx) => {
+      if (idx > 0) pdf.addPage();
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+      const ratio = Math.min(pageW / canvas.width, pageH / canvas.height);
+      const w = canvas.width * ratio;
+      const h = canvas.height * ratio;
+      const x = (pageW - w) / 2;
+      const y = (pageH - h) / 2;
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.88), 'JPEG', x, y, w, h);
+    });
+    pdf.save('fascicolo-censurato-gdpr.pdf');
+  }
+
+  function downloadIcs(title, isoDate) {
+    const cleanDate = isoDate.replace(/-/g, '');
+    const ics = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//RADAR-TRAPPOLA//IT',
+      'BEGIN:VEVENT',
+      `DTSTART;VALUE=DATE:${cleanDate}`,
+      `DTEND;VALUE=DATE:${cleanDate}`,
+      `SUMMARY:SCADENZA LEGALE: ${title}`,
+      'DESCRIPTION:Promemoria generato da RADAR-TRAPPOLA.',
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ].join('\r\n');
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `scadenza-${cleanDate}.ics`;
+    a.click();
+  }
+
+  function copyPec() {
+    const txt = document.getElementById('pecTextarea').value;
+    navigator.clipboard.writeText(txt).then(() => alert('Testo PEC copiato negli appunti.'));
+  }
+
+  // Chat legale blindata sull'atto
+  function renderChatLog() {
+    const log = document.getElementById('chatLog');
+    log.innerHTML = '';
+    if (!currentReport || !currentReport.chatHistory.length) {
+      log.innerHTML = '<div class="msg ai">Consulente legale attivo sull'atto esaminato. Formuli un quesito tecnico-giuridico sulle clausole, sui termini o richieda una modifica alla bozza PEC.</div>';
+      return;
+    }
+    currentReport.chatHistory.forEach(m => {
+      const div = document.createElement('div');
+      div.className = 'msg ' + m.role;
+      div.textContent = m.text;
+      log.appendChild(div);
+    });
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function sendQuickChat(text) {
+    document.getElementById('chatInput').value = text;
+    sendChat();
+  }
+
+  async function sendChat() {
+    if (!currentReport) return;
+    const input = document.getElementById('chatInput');
+    const q = input.value.trim();
+    if (!q) return;
+
+    const apiKey = (localStorage.getItem('radar_gemini_key') || '').trim();
+    if (!apiKey) return alert('Chiave API mancante.');
+
+    input.value = '';
+    currentReport.chatHistory.push({ role: 'user', text: q });
+    renderChatLog();
+
+    const d = currentReport.data;
+    const prompt = `Sei un avvocato civilista e amministrativista italiano. Rispondi con linguaggio strettamente tecnico-giuridico, formale, rigoroso e distaccato (nessun tono colloquiale, empatico o conversazionale).
+
+VINCOLO DI COMPETENZA TASSATIVO:
+Puoi rispondere ESCLUSIVAMENTE a quesiti giuridici, interpretativi o redazionali strettamente pertinenti al documento appena esaminato:
+- Titolo atto: ${d.titolo_atto}
+- Contesto tecnico: ${d.riepilogo_contesto_chat}
+- Criticità rilevate: ${JSON.stringify(d.criticita_legali)}
+- Bozza PEC attuale: ${document.getElementById('pecTextarea').value}
+
+Se la richiesta dell'utente riguarda argomenti estranei a questo specifico documento (es. altri problemi legali non connessi all'atto, cultura generale, meteo, cucina, programmazione, ecc.), rifiuta con questa formula esatta:
+"Quesito non pertinente. Il presente consulente opera esclusivamente in relazione all'atto documentale esaminato e alle relative tutele giuridiche."
+
+Se invece il quesito è pertinente e richiede anche una riformulazione o integrazione della bozza PEC, restituisci alla fine della risposta il testo aggiornato della lettera racchiuso esattamente tra i tag <PEC_AGGIORNATA> e </PEC_AGGIORNATA>.
+
+Storico conversazione sull'atto:
+${currentReport.chatHistory.map(m => (m.role === 'user' ? 'Utente: ' : 'Legale: ') + m.text).join('\n')}
+`;
+
+    try {
+      const reply = await callGeminiDirect(apiKey, [{ text: prompt }], false);
+      const pecMatch = reply.match(/<PEC_AGGIORNATA>([\s\S]*?)<\/PEC_AGGIORNATA>/i);
+      let cleanReply = reply;
+      if (pecMatch) {
+        document.getElementById('pecTextarea').value = pecMatch[1].trim();
+        d.bozza_pec = pecMatch[1].trim();
+        cleanReply = reply.replace(/<PEC_AGGIORNATA>[\s\S]*?<\/PEC_AGGIORNATA>/i, '\n[Bozza PEC aggiornata nel riquadro superiore.]').trim();
+      }
+      currentReport.chatHistory.push({ role: 'ai', text: cleanReply });
+      saveToArchive(currentReport);
+      renderChatLog();
+    } catch (err) {
+      currentReport.chatHistory.push({ role: 'ai', text: `Errore tecnico nella risposta: ${err.message}` });
+      renderChatLog();
+    }
+  }
+
+  // Archivio locale
+  function getArchive() {
+    try { return JSON.parse(localStorage.getItem('radar_archive_v24') || '[]'); }
+    catch { return []; }
+  }
+
+  function saveToArchive(rep) {
+    const list = getArchive();
+    const idx = list.findIndex(x => x.id === rep.id);
+    if (idx >= 0) list[idx] = rep;
+    else list.unshift(rep);
+    localStorage.setItem('radar_archive_v24', JSON.stringify(list.slice(0, 25)));
+    updateArchiveBadge();
+  }
+
+  function updateArchiveBadge() {
+    document.getElementById('archCount').textContent = getArchive().length;
+  }
+
+  function openArchive() {
+    const list = getArchive();
+    const container = document.getElementById('archiveList');
+    container.innerHTML = list.length ? '' : '<p style="color:var(--muted); font-size:0.88rem;">Nessuna analisi salvata in archivio.</p>';
+    list.forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'archive-item';
+      div.innerHTML = `
+        <div>
+          <strong style="font-size:0.9rem; display:block;">${escapeHtml(item.data.titolo_atto || 'Documento')}</strong>
+          <span style="font-size:0.78rem; color:var(--muted);">${escapeHtml(item.date)} · ${(item.data.criticita_legali || []).length} criticità</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-dark" onclick="loadArchived(${item.id})">Apri</button>
+          <button class="btn-dark" style="background:#7f1d1d;" onclick="deleteArchived(${item.id})">🗑</button>
+        </div>
+      `;
+      container.appendChild(div);
+    });
+    showView('archiveView');
+  }
+
+  async function loadArchived(id) {
+    const item = getArchive().find(x => x.id === id);
+    if (!item) return;
+    currentReport = item;
+    await renderReport(currentReport, []);
+    showView('reportView');
+  }
+
+  function deleteArchived(id) {
+    const list = getArchive().filter(x => x.id !== id);
+    localStorage.setItem('radar_archive_v24', JSON.stringify(list));
+    updateArchiveBadge();
+    openArchive();
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+</script>
+</body>
+</html>
