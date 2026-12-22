@@ -634,7 +634,7 @@ Analizza l'atto o il contratto in tutte le sue pagine nell'ordine fornito, secon
 - contesto_estratto: ricostruzione analitica di tutte le clausole, pattuizioni, importi, termini, condizioni generali e riferimenti normativi presenti nell'atto.
 - trappole: array di {titolo, spiegazione (con inquadramento giuridico del pregiudizio, squilibrio sinallagmatico, clausola vessatoria ex artt. 1341-1342 c.c. o 33-36 Cod. Cons., penale eccessiva ex art. 1384 c.c. o decadenza), gravita ("alta" o "media")}.
 - verifica_legge: array di {norma (articolo e fonte normativa esatta), esito ("regolare", "anomalia" o "nulla"), dettaglio (valutazione tecnico-giuridica su validità, efficacia, nullità, annullabilità o vizi formali/sostanziali)}.
-- scadenze: array di {azione (adempimento, opposizione, recesso o diffida), data_iso ("YYYY-MM-DD"), dettaglio (natura perentoria o ordinatoria del termine ed effetti della decadenza)}.
+- scadenze: array di {azione (adempimento, opposizione, recesso o diffida), data_iso ("YYYY-MM-DD"), dettaglio (natura perentoria o ordinatoria del termine ed effetti della decadenza)}. Inserisci elementi SOLO se nel documento è presente una data reale o calcolabile con certezza; se il documento è una bozza in bianco senza date, lascia l'array vuoto [].
 - contromossa: {oggetto_pec, testo_bozza (atto formale di diffida, messa in mora, contestazione o esercizio di diritto potestativo redatto in stile forense con puntuale richiamo agli articoli di legge violati o applicabili)}.
 - pii_per_pagina: array con un elemento per ogni immagine caricata nell'esatto ordine, numerate da 1 a N, ciascuno contenente {pagina: numero progressivo da 1, boxes: [[ymin, xmin, ymax, xmax], ...]} con coordinate normalizzate 0-1000 dei dati personali (nomi, cognomi, CF, indirizzi, targhe, IBAN, telefoni, email, firme).`;
 
@@ -1393,7 +1393,9 @@ REGOLE TASSATIVE (GUARDRAIL):
     saveReportToArchive(currentReport);
     renderChatLog();
   } catch (e) {
-    currentReport.chat.push({ role: "ai", text: "❌ Errore: " + e.message });
+    const errIt = /high demand|503|overloaded|quota|429/i.test(e.message) ? "I server AI sono momentaneamente sovraccarichi. Riprova tra qualche secondo." : e.message;
+currentReport.chat.push({ role: "ai", text: "⚠️ " + errIt });
+
     renderChatLog();
   }
 }
