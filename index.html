@@ -1331,7 +1331,9 @@ async function sendChat() {
   if (!apiKey) return alert("Imposta prima la Gemini API Key.");
 
   input.value = "";
-  currentReport.chat.push({ role: "user", text: msg });
+  const errIt = /high demand|503|overloaded|quota|429/i.test(e.message) ? "I server AI sono momentaneamente sovraccarichi. Riprova tra qualche secondo." : e.message;
+currentReport.chat.push({ role: "ai", text: "⚠️ " + errIt });
+
   renderChatLog();
 
     const chatSys = `Sei un avvocato civilista e amministrativista italiano dedicato ESCLUSIVAMENTE all'analisi tecnico-giuridica di questo singolo atto. Adotta sempre un linguaggio forense rigoroso, preciso e formale, citando puntualmente gli articoli di legge pertinenti (Codice Civile, D.Lgs. 206/2005 Codice del Consumo, norme speciali) ed evitando qualsiasi espressione colloquiale o discorsiva.
