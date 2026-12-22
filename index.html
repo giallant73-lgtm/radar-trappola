@@ -1182,7 +1182,7 @@ async function renderDashboard(report, queueSnapshot) {
   btnPdf.style.display = redactionComplete && imgPages.length === allPages.length && redactedCanvases.length === allPages.length ? "flex" : "none";
 
   document.getElementById("resPecOggetto").innerText = "Oggetto: " + data.contromossa.oggetto_pec;
-  document.getElementById("resPecTesto").innerText = data.contromossa.testo_bozza;
+  document.getElementById("resPecTesto").innerText = (data.contromossa.testo_bozza || "").replace(/\\n/g, "\n");
   renderChatLog();
 }
 
@@ -1387,7 +1387,7 @@ REGOLE TASSATIVE (GUARDRAIL):
       currentReport.data.contromossa.oggetto_pec = parsed.nuovo_oggetto_pec || currentReport.data.contromossa.oggetto_pec;
       currentReport.data.contromossa.testo_bozza = parsed.nuovo_testo_pec;
       document.getElementById("resPecOggetto").innerText = "Oggetto: " + currentReport.data.contromossa.oggetto_pec;
-      document.getElementById("resPecTesto").innerText = currentReport.data.contromossa.testo_bozza;
+      document.getElementById("resPecTesto").innerText = (currentReport.data.contromossa.testo_bozza || "").replace(/\\n/g, "\n");
     }
     saveReportToArchive(currentReport);
     renderChatLog();
