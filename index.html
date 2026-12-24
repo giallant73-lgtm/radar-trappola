@@ -455,6 +455,26 @@ body{background:#f3f6fb;color:var(--ink);padding:clamp(10px,2.4vw,28px);font-fam
 .radar-disclaimer{margin:12px 3px 0;color:#8b95a6;font-size:9px;line-height:1.5;text-align:center}
 @media(max-width:390px){.radar-hero{padding:22px 19px}.hero-promise{gap:7px 10px}.example-card{padding:10px 8px;gap:8px}.example-card small{font-size:9px}.example-icon{width:30px;height:30px;flex-basis:30px}}
 </style>
+<style id="radar-trappola-theme">
+  body { background: radial-gradient(circle at 12% 10%, #ffe4e6 0%, transparent 34%), radial-gradient(circle at 88% 8%, #fef3c7 0%, transparent 32%), #fdf8f8 !important; }
+  .badge-version { background: #ffe4e6 !important; color: #9f1239 !important; }
+  .radar-hero { background: radial-gradient(circle at 88% 8%, rgba(245, 158, 11, 0.36), transparent 38%), linear-gradient(135deg, #2b0914 0%, #5c1329 58%, #881337 100%) !important; box-shadow: 0 18px 42px rgba(43, 9, 20, 0.24) !important; }
+  .hero-topline, .radar-hero h1 span { color: #fde68a !important; }
+  .hero-brand-light, .hero-bottomline { color: #fecdd3 !important; }
+  .example-card { border-color: #fecdd3 !important; background: linear-gradient(145deg, #fff, #fff1f2) !important; }
+  .example-icon, .capture-number { background: #ffe4e6 !important; color: #9f1239 !important; }
+  .examples-heading span, .capture-heading strong, .example-card strong { color: #4c0519 !important; }
+  .queue-box { background: #fff1f2 !important; border-color: #e11d48 !important; }
+  .queue-title { color: #9f1239 !important; }
+  .thumb-item { border-color: #e11d48 !important; }
+  .btn-analyze { background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important; box-shadow: 0 8px 20px rgba(225, 29, 72, 0.3) !important; }
+  .btn-dark, .chat-row button { background: #5c1329 !important; }
+  .chip { background: #fff1f2 !important; color: #9f1239 !important; border-color: #fecdd3 !important; }
+  .dashboard-mode .dash-header { background: linear-gradient(118deg, #2b0914 0%, #5c1329 58%, #881337 100%) !important; }
+  .overview-number { color: #881337 !important; }
+   .example-card small { font-weight: 800 !important; color: #0f172a !important; }
+
+</style>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 </head>
@@ -480,13 +500,18 @@ body{background:#f3f6fb;color:var(--ink);padding:clamp(10px,2.4vw,28px);font-fam
       <div class="hero-topline"><span class="hero-pulse"></span> IL TUO DOCUMENTO, SOTTO CONTROLLO</div>
       <div class="hero-brand"><span class="hero-shield">⌁</span><span>RADAR<span class="hero-brand-light">-TRAPPOLA</span></span></div>
       <h1 id="radarHeroTitle">NON FIRMARE<br><span>AL BUIO.</span></h1>
-      <p class="hero-copy">Fotografa un documento. RADAR ti aiuta a capire cosa contiene, mette in evidenza i punti critici e ti segnala cosa verificare prima di firmare o pagare.</p>
-      <div class="hero-promise"><span>✓</span> Linguaggio semplice <span>✓</span> Rischi e clausole <span>✓</span> Scadenze da non perdere</div>
+      <p class="hero-copy" style="text-align:justify">Fotografa un documento. RADAR ti aiuta a capire cosa contiene, mette in evidenza i punti critici e ti segnala cosa verificare prima di firmare o pagare.</p>
+      <div class="hero-promise" style="font-size:12.5px;">
+  <span style="white-space:nowrap;color:inherit;margin:0"><span style="color:#65e0b8;margin-right:5px">✓</span>Linguaggio semplice</span>
+  <span style="white-space:nowrap;color:inherit;margin:0"><span style="color:#65e0b8;margin-right:5px">✓</span>Rischi e clausole</span>
+  <span style="white-space:nowrap;color:inherit;margin:0"><span style="color:#65e0b8;margin-right:5px">✓</span>Scadenze da non perdere</span>
+</div>
       <div class="hero-bottomline">UNA FOTO. PIÙ CHIAREZZA. MENO SORPRESE.</div>
     </section>
 
     <section class="document-examples" aria-label="Documenti che puoi analizzare">
-      <div class="examples-heading"><span>COSA PUOI CONTROLLARE</span><small>Non solo contratti</small></div>
+      <div class="examples-heading"><span>COSA PUOI CONTROLLARE</span><small style="font-size:11px;font-weight:800;color:#1e293b">Non solo contratti</small>
+</div>
       <div class="example-grid">
         <article class="example-card"><span class="example-icon">🚗</span><div><strong>Una multa</strong><small>Importi, termini e possibili anomalie</small></div></article>
         <article class="example-card"><span class="example-icon">📝</span><div><strong>Un contratto</strong><small>Clausole, penali e rinnovi</small></div></article>
@@ -495,7 +520,7 @@ body{background:#f3f6fb;color:var(--ink);padding:clamp(10px,2.4vw,28px);font-fam
         <article class="example-card"><span class="example-icon">🛡️</span><div><strong>Una polizza</strong><small>Esclusioni e franchigie</small></div></article>
         <article class="example-card"><span class="example-icon">🏠</span><div><strong>Una comunicazione</strong><small>Richieste, obblighi e scadenze</small></div></article>
       </div>
-      <p class="examples-foot">E anche lettere, preventivi, documenti condominiali e altre comunicazioni.</p>
+      <p class="examples-foot" style="font-size:12px;font-weight:800;color:#1e293b">E anche lettere, preventivi, disdette, solleciti, diffide e altre comunicazioni.</p>
     </section>
 
     <div class="capture-heading"><span class="capture-number">01</span><div><strong>PORTA IL DOCUMENTO A RADAR</strong><small>Scatta una foto oppure carica più pagine.</small></div></div>
@@ -527,7 +552,7 @@ body{background:#f3f6fb;color:var(--ink);padding:clamp(10px,2.4vw,28px);font-fam
     </div>
 
     <div class="status-bar" id="statusBar">Pronto. Fotografa, carica immagini oppure seleziona un PDF.</div>
-    <p class="radar-disclaimer">RADAR offre un supporto informativo e non sostituisce una consulenza professionale o la verifica presso le autorità competenti.</p>
+    <p class="radar-disclaimer" style="font-weight:800;color:#334155">RADAR offre un supporto informativo e non sostituisce una consulenza professionale o la verifica presso le autorità competenti.</p>
     <div class="error-msg" id="errorMsg"></div>
   </div>
 
@@ -553,7 +578,7 @@ body{background:#f3f6fb;color:var(--ink);padding:clamp(10px,2.4vw,28px);font-fam
       <h2 style="margin:0;font-size:18px;">Rapporto di analisi RADAR</h2>
       <div style="display:flex;gap:6px;">
         <button class="icon-btn" onclick="openArchive()">📂</button>
-        <button class="icon-btn" onclick="newScan()">🔄 Nuovo</button>
+        <button class="icon-btn" onclick="window.print()">🖨️ Stampa / PDF</button>
       </div>
     </div>
 
@@ -1048,7 +1073,7 @@ async function startAnalysis() {
     };
 
     // Modelli verificabili: in caso di modello non disponibile si passa al successivo.
-    const models = ["gemini-2.5-flash", "gemini-3-flash-preview", "gemini-2.0-flash", "gemini-2.5-flash-lite"];
+    const models = ["gemini-3.5-flash-lite", "gemini-3.5-flash"];
     let resultJson = null;
     let lastErr = "";
 
@@ -1365,7 +1390,7 @@ REGOLE TASSATIVE (GUARDRAIL):
   };
 
   try {
-        const chatModels = ["gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-3-flash-preview", "gemini-2.5-flash"];
+        const chatModels = ["gemini-3.5-flash-lite", "gemini-3.5-flash"];
     let res = null, d = null, chatLastErr = "";
     for (const model of chatModels) {
       try {
