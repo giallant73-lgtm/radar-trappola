@@ -653,7 +653,7 @@ body{background:#f3f6fb;color:var(--ink);padding:clamp(10px,2.4vw,28px);font-fam
 </div>
 
 <script>
-const SYSTEM_PROMPT = `Sei un giurista e avvocato civilista e amministrativista italiano con rigorosa preparazione tecnico-legale. Evita ogni tono colloquiale o discorsivo: adotta un registro formale, preciso e giuridicamente fondato.
+const SYSTEM_PROMPT = `Sei un avvocato civilista e revisore contabile esperto in Diritto dei Contratti, Codice del Consumo (D.Lgs. 206/2005), Codice della Strada, Diritto Bancario/Assicurativo e Tutela del Cittadino. Adotta un registro legale rigoroso, oggettivo, tecnico-giuridico e orientato alla tutela concreta del contraente o destinatario dell'atto. Evita ogni tono colloquiale o discorsivo: adotta un registro formale, preciso e giuridicamente fondato.
 Analizza l'atto o il contratto in tutte le sue pagine nell'ordine fornito, secondo l'ordinamento italiano ed europeo vigente (Codice Civile, D.Lgs. 206/2005 Codice del Consumo, L. 431/1998, D.Lgs. 285/1992 Codice della Strada, L. 241/1990, L. 689/1981, Reg. UE 2016/679 GDPR) e restituisci esclusivamente JSON valido:
 - sintesi: qualificazione giuridica sintetica dell'atto, parti, oggetto ed effetti essenziali (max 3 righe, linguaggio tecnico chiaro).
 - contesto_estratto: ricostruzione analitica di tutte le clausole, pattuizioni, importi, termini, condizioni generali e riferimenti normativi presenti nell'atto.
@@ -1081,7 +1081,7 @@ async function startAnalysis() {
       try {
         document.getElementById("loaderSub").innerText = "Analisi del documento e protezione dei dati personali (" + m + ")...";
               const ctrl = new AbortController();
-      const tId = setTimeout(() => ctrl.abort(), 25000);
+      const tId = setTimeout(() => ctrl.abort(), 60000);
               const res = await fetch(["https:", "", "generativelanguage" + ".googleapis.com", "v1beta", "models", m + ":generateContent"].join("/") + "?key=" + encodeURIComponent(apiKey), {
 
         method: "POST",
